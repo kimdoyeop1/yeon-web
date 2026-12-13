@@ -1295,7 +1295,10 @@ function enableIap(){
   restoreOwned().then(owned=>{if(owned&&window.SRB)window.SRB.grant()}).catch(()=>{});   /* 켤 때마다: 결제했는데 못 받은 구매가 있으면 연다 */
 }
 function startLoading(){
-  const tick=()=>{const g=window.SRB;const pct=g&&g.total?Math.min(100,Math.round(g.loaded/g.total*100)):100;
+  /* 그림을 다 받기 전이라도 8초가 지나면 시작한다 (원스토어 검수는 30초 안에 startGameAsync 호출을 확인한다. 나머지 그림은 뒤에서 계속 받는다) */
+  const t0=Date.now();
+  const tick=()=>{const g=window.SRB;let pct=g&&g.total?Math.min(100,Math.round(g.loaded/g.total*100)):100;
+    if(Date.now()-t0>8000)pct=100;
     sdk.setLoadingProgress(pct);
     if(pct<100){setTimeout(tick,150);return}
     sdk.startGameAsync().then(enableIap).catch(e=>console.warn("startGameAsync",e&&e.reason));};
