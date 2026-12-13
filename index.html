@@ -1,0 +1,1312 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>대막리지: 다섯 자루의 칼</title>
+<link href="fonts/fonts.css" rel="stylesheet">
+<style>
+/* VOICE occasion: a Korean regression drama you raise year by year, tense and dignified, read on a phone
+   IDEA a Silla court scroll at night: hanji paper boards for planning, lacquered ink stages for story and duels
+   PICTURE character illustrations in gold-edged frames; scene backgrounds behind a dark dialogue box, like a mobile visual novel
+   COLOUR hanji #f4efe3, ink #15191a, dancheong teal #1f6f6b, crown gold #c9a227, seal vermilion #b8322a
+   TYPE Song Myung for names, years and big numbers; Noto Sans KR 17px+ for all reading text, line-height 1.75
+   LAYOUT one phone screen per view, no scrolling; laptop: stage left, panel right, max 1180px */
+:root{color-scheme:dark;--bg:#10141d;--ink:#efe6d2;--soft:#b8ac93;--line:rgba(216,180,106,.30);--panel:rgba(24,29,42,.86);--panel2:rgba(216,180,106,.10);--tea:#d8b46a;--gold:#d8b46a;--gold2:#ecd395;--red:#c0473a;--ok:#7fc9a0;--bad:#f08f80;--stage-ink:#f3ecdc;--stage-soft:#cfc4ab;--dlg:rgba(13,16,24,.9);--rule:inset 0 0 0 3px rgba(16,20,29,.92),inset 0 0 0 4px rgba(216,180,106,.22)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overscroll-behavior:none}
+button,.box{touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+body{background:var(--bg);color:var(--ink);font:17px/1.75 "Noto Sans KR",system-ui,sans-serif;overflow:hidden;word-break:keep-all;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(1100px 620px at 50% -12%,rgba(201,156,80,.30),transparent 62%),radial-gradient(800px 500px at 0% 100%,rgba(60,74,120,.35),transparent 60%),radial-gradient(800px 500px at 100% 100%,rgba(90,52,40,.30),transparent 60%)}
+h1,h2,h3,.sm{font-family:"Song Myung",serif;font-weight:400}
+#app{position:relative;height:100%;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr);max-width:480px;margin:0 auto;padding:max(8px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+.top{display:flex;align-items:center;gap:10px;padding:2px 0 8px}
+.top .nm{font-family:"Song Myung",serif;font-size:20px;white-space:nowrap}
+.top .yr{flex:1;font-size:14px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .yr b{font-family:"Song Myung",serif;font-weight:400;font-size:22px;color:var(--ink);margin-right:4px}
+.ib{min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(16,20,29,.6);color:var(--ink);font:500 14px "Noto Sans KR",sans-serif;cursor:pointer;white-space:nowrap}
+.scr{display:none;height:100%;overflow:hidden}
+.scr.on{display:block}
+.btn{min-height:50px;padding:10px 24px;border-radius:12px;border:0;background:linear-gradient(#e4c47c,#b38d3f);color:#1b1408;font:500 17px "Noto Sans KR",sans-serif;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.15)}
+.btn.red{background:linear-gradient(#cf5a4b,#9c3428);color:#fff6ee}.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.btn.gold{background:linear-gradient(#d9b743,#b8921c);color:#1a1405}
+.btn[disabled]{opacity:.45;cursor:default}
+button:focus-visible,.box:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.note{font-size:14px;color:var(--soft)}
+/* portrait frames: illustration when available, SVG stand-in otherwise */
+.pic{position:relative;overflow:hidden;background:linear-gradient(160deg,#3a3326,#1b1d26);border-radius:inherit}
+.pic svg,.pic img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pic img{object-fit:cover;object-position:50% 15%}
+.f,.chr,.art{position:relative;overflow:hidden}.f>.pic,.chr>.pic{position:absolute;inset:0}
+.chr{position:absolute}
+.pic.m-angry::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,transparent 45%,rgba(184,50,42,.35))}
+.pic.m-shaken{filter:saturate(.7)}
+.pic.m-down{filter:grayscale(.65) brightness(.85)}
+.frame{border-radius:14px;border:1.5px solid var(--gold);box-shadow:0 0 0 4px #10141d,0 0 0 5px rgba(216,180,106,.5),0 14px 34px rgba(0,0,0,.5)}
+/* title */
+.ttl{height:100%;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:34px;align-items:center}
+.ttl .art{width:100%;max-width:400px;aspect-ratio:3/4;margin:auto}
+.ttl h1{margin:0;font-size:clamp(42px,6.4vw,68px);line-height:1.02}
+.ttl h1 small{display:block;font-size:.27em;color:var(--tea);margin-top:8px;letter-spacing:.14em;font-family:"Noto Sans KR",sans-serif;font-weight:500}
+.ttl p.lead{font-size:17px;margin:14px 0 16px;max-width:36em}
+.ser{display:grid;gap:6px;margin:0 0 14px}
+.sc{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:8px 14px 8px 8px;background:var(--panel);text-align:left;color:var(--ink);font:15px/1.5 "Noto Sans KR",sans-serif;cursor:pointer}
+.sc .f{width:52px;height:52px;border-radius:10px}
+.sc b{font-family:"Song Myung",serif;font-weight:400;font-size:19px;display:block;line-height:1.25}
+.sc .p{font-family:"Song Myung",serif;font-size:18px;white-space:nowrap}
+.sc.main{border-color:var(--gold);box-shadow:var(--rule),0 0 24px rgba(216,180,106,.15);background:linear-gradient(90deg,rgba(216,180,106,.16),rgba(24,29,42,.86))}
+.sc.main .p{color:var(--gold2)}
+.sc.dlc .p{color:var(--soft)}
+/* stage: visual novel + duel */
+.stage{position:relative;height:100%;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:var(--sg,linear-gradient(#26302e,#121615));color:var(--stage-ink)}
+.stage>.bgl{position:absolute;inset:0;background-size:cover;background-position:center}
+.stage>.bgl::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.15),rgba(0,0,0,0) 30%,rgba(0,0,0,.55))}
+.duel .stage>.bgl::after{background:linear-gradient(180deg,rgba(8,10,16,.1),rgba(8,10,16,.35) 40%,rgba(8,10,16,.88) 70%)}
+.duel .stage #ff,.duel .stage .fi,.duel .stage .say,.duel .stage .mine,.duel .stage .cards{position:relative;z-index:1}
+.foe .who{text-shadow:0 2px 8px rgba(0,0,0,.8)}
+.bg-daewangam{--sg:radial-gradient(120% 80% at 50% 0%,#5f7d8c,#22343d 55%,#0e1619)}
+.bg-seorabeol{--sg:radial-gradient(120% 90% at 30% 0%,#a28a62,#5b4a33 55%,#2a2219)}
+.bg-court{--sg:radial-gradient(120% 90% at 50% 10%,#7a2e24,#3a1612 55%,#170908)}
+.bg-pyongyang{--sg:radial-gradient(120% 90% at 70% 0%,#7c8a96,#36404a 55%,#14191e)}
+.bg-asuka{--sg:radial-gradient(120% 90% at 40% 0%,#8fa38a,#465641 55%,#1b2219)}
+.bg-changan{--sg:radial-gradient(120% 90% at 50% 0%,#b18a2e,#5e3f12 55%,#241706)}
+.bg-battlefield{--sg:radial-gradient(120% 90% at 50% 0%,#c06a32,#5a2414 55%,#1c0a06)}
+.epc{position:absolute;left:16px;top:14px;z-index:3;padding:6px 14px;border-radius:999px;background:rgba(10,12,12,.55);border:1px solid rgba(226,199,106,.5);font-size:13px;color:var(--gold2);backdrop-filter:blur(4px)}
+.epc b{font-family:"Song Myung",serif;font-weight:400;font-size:17px;color:var(--stage-ink);margin-right:8px}
+.chr{position:absolute;z-index:1;left:6%;bottom:118px;width:min(38%,360px);aspect-ratio:3/4;border-radius:18px;transition:opacity .25s}
+.chr.gone{opacity:0;transform:translateY(8px)}
+.chr{transition:opacity .2s,transform .2s}
+.log{display:none!important;position:absolute;z-index:2;right:16px;top:14px;width:min(40%,380px);max-height:45%;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;font-size:14px;line-height:1.6;color:var(--stage-soft);background:rgba(10,12,12,.45);border-radius:12px;padding:10px 14px}
+.log:empty{display:none}
+.log p{margin:0}
+.dlgw{position:absolute;z-index:3;left:12px;right:12px;bottom:12px}
+.box{position:relative;border-radius:16px;padding:22px 22px 18px;background:var(--dlg);border:1px solid rgba(226,199,106,.55);box-shadow:0 12px 30px rgba(0,0,0,.35);cursor:pointer;min-height:132px;color:var(--stage-ink)}
+.nmtag{position:absolute;left:18px;top:-17px;display:flex;align-items:baseline;gap:8px;padding:3px 16px;border-radius:8px;background:linear-gradient(#d9b743,#b8921c);color:#1a1405;font-family:"Song Myung",serif;font-size:19px;line-height:1.4;max-width:calc(100% - 36px);white-space:nowrap;overflow:hidden}
+.nmtag small{font:500 12px "Noto Sans KR",sans-serif;opacity:.75;overflow:hidden;text-overflow:ellipsis}
+.box.nar .nmtag{display:none}
+.box.self .nmtag{background:linear-gradient(#5d7bb0,#36507e);color:#fff}
+.box.fact .nmtag{background:var(--red);color:#fff}
+.box.fact{border-color:rgba(184,50,42,.8)}
+.box .tx{font-size:19px;line-height:1.8}
+.box.nar .tx{color:var(--stage-soft)}
+.box.fact .tx{font-size:17px}
+.box .nx{position:absolute;right:16px;bottom:8px;font-size:13px;color:var(--gold2);animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.3}}
+.chs{display:grid;gap:10px}
+.ch{text-align:left;border:1px solid rgba(226,199,106,.55);background:var(--dlg);color:var(--stage-ink);border-radius:14px;padding:14px 18px;cursor:pointer;font:16px/1.6 "Noto Sans KR",sans-serif}
+.ch b{display:block;font-family:"Song Myung",serif;font-weight:400;font-size:20px}
+.ch span{font-size:14px;color:var(--gold2)}
+.ch:hover{border-color:var(--gold2);background:rgba(54,80,126,.92)}
+/* hub */
+.hub{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px;height:100%}
+.me{border:1px solid var(--line);border-radius:18px;padding:16px;background:var(--panel);display:grid;grid-template-columns:104px minmax(0,1fr);gap:8px 14px;align-content:start;box-shadow:var(--rule)}
+.me .f{width:104px;aspect-ratio:3/4;border-radius:12px}
+.me .nmk b{font-family:"Song Myung",serif;font-weight:400;font-size:26px;display:block;line-height:1.2}
+.me .nmk .rk{display:inline-block;margin:4px 0;padding:1px 10px;border-radius:999px;background:var(--panel2);font-size:13px;font-weight:500}
+.stats{grid-column:1/3;display:grid;gap:8px;margin-top:6px}
+.stt{display:grid;grid-template-columns:3em minmax(0,1fr) 2em;gap:10px;align-items:center;font-size:15px;font-weight:500}
+.stt .g{height:12px;border-radius:6px;background:var(--panel2);overflow:hidden}
+.stt .g i{display:block;height:100%;border-radius:6px;transition:width .5s}
+.stt b{font-family:"Song Myung",serif;font-weight:400;font-size:20px;text-align:right}
+.stt.danger span:first-child{color:#e98a73}
+.lives{display:flex;gap:6px}.lives i{font-style:normal;font-family:"Song Myung",serif;font-size:14px;width:24px;height:24px;display:grid;place-items:center;border-radius:5px;border:1px solid rgba(192,71,58,.6);color:rgba(192,71,58,.6)}
+.lives i.on{background:linear-gradient(#cf5a4b,#9c3428);color:#fff6ee;border-color:#cf5a4b}
+.g.plot i{background:repeating-linear-gradient(45deg,#c0473a 0 6px,#9c3428 6px 12px)!important}
+.next .dn{float:right;font-family:"Song Myung",serif;font-size:24px;line-height:1;color:#e98a73;margin-left:8px}
+.duel.brink .qa{box-shadow:inset 0 0 0 2px var(--red),0 0 40px rgba(192,71,58,.35)}
+.duel.brink .qh span:first-child::after{content:" · 벼랑 끝";color:#e98a73}
+.lifemsg{font-size:17px;color:#e98a73;margin:6px 0 14px}
+.dd{grid-column:1/3;display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding-top:10px;margin-top:4px}
+.dd .n{font-family:"Song Myung",serif;font-size:32px;line-height:1;color:#e98a73}
+.next{grid-column:1/3;font-size:15px;line-height:1.6;border-left:3px solid var(--red);padding:8px 12px;background:var(--panel2);border-radius:0 10px 10px 0}
+.next b{font-family:"Song Myung",serif;font-weight:400;font-size:18px;margin-right:4px}
+.acts{display:flex;flex-direction:column;min-height:0}
+.ssn{display:flex;gap:6px;margin-bottom:10px}
+.ssn span{flex:1;text-align:center;font-size:14px;font-weight:500;padding:5px 0;border-radius:999px;border:1px solid var(--line);color:var(--soft);background:var(--panel)}
+.ssn span.on{background:linear-gradient(#e4c47c,#b38d3f);border-color:var(--gold);color:#1b1408}
+.ssn span.done{background:var(--panel2);text-decoration:line-through}
+.pl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pa{text-align:left;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--panel);color:var(--ink);font:14px/1.5 "Noto Sans KR",sans-serif;cursor:pointer;min-height:80px;box-shadow:var(--rule)}
+.pa b{display:block;font-family:"Song Myung",serif;font-weight:400;font-size:20px;line-height:1.3}
+.pa span{color:var(--soft)}
+.pa i{font-style:normal;display:block;margin-top:2px;font-size:13px;font-weight:500;color:var(--tea)}
+.pa:hover:not([disabled]){border-color:var(--gold2);background:linear-gradient(180deg,rgba(216,180,106,.14),var(--panel))}
+.pa[disabled]{opacity:.45;cursor:default}
+.pa.rest{grid-column:1/3;min-height:56px}
+.hlog{grid-column:1/3;margin-top:6px;border-top:1px solid var(--line);padding-top:8px;font-size:14px;line-height:1.6;color:var(--soft);display:grid;gap:2px;overflow:hidden}
+.hlog p{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hlog b{color:var(--ok);font-weight:500}
+/* 결과·엔딩 화면 압축 */
+.res{padding-top:0}.res p{line-height:1.6}
+@media(max-height:780px){.res .gr{font-size:52px}.res h2{font-size:21px;margin:2px 0}.res p{font-size:14px;margin:6px 0}.ends{gap:4px;margin:6px 0}.ends span{font-size:11px;padding:1px 8px}.share{font-size:12px;padding:8px 10px;margin:8px 0}#cpN{display:none}.promo{margin-top:8px!important;padding:4px 10px 4px 4px}.promo .note{display:none}.res .st{margin:8px 0}.res .st b{font-size:19px}}
+@media(max-height:690px){.share{display:none}.res .gr{font-size:40px}}
+/* 대기화면: 키 아트를 화면 가득, 아래에 버튼 */
+.ttl2{height:100%}
+.ttl2>.bgl{background-position:50% 20%}
+.ttl2>.bgl::after{background:linear-gradient(180deg,rgba(8,10,16,0) 55%,rgba(8,10,16,.75) 74%,rgba(8,10,16,.95))}
+.tbtm{position:absolute;z-index:2;left:16px;right:16px;bottom:12px;text-align:center}
+.tbtm h1{margin:0;font-size:34px;line-height:1.1;color:#f6eedb;text-shadow:0 2px 10px rgba(0,0,0,.9)}
+.tbtm .tsub{margin:6px 0 0;font-family:'Song Myung',serif;font-size:19px;letter-spacing:1px;color:var(--gold2);text-shadow:0 2px 8px rgba(0,0,0,.9)}
+.tbtm .lead{margin:4px 0 12px;font-size:13px;color:var(--gold2)}
+.tbtm .btn{width:100%}
+.tlinks{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:4px}
+.tlinks button{min-height:40px;padding:0 10px;border:0;background:none;color:var(--stage-ink);font:500 14px "Noto Sans KR",sans-serif;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(226,199,106,.6);cursor:pointer}
+.tlinks span{color:var(--stage-soft)}
+#preN{margin:2px 0 0;color:var(--gold2);text-align:center;min-height:0;font-size:12px}
+#preN:empty{display:none}
+.disc{margin:4px 0 0;font-size:10px;line-height:1.4;color:var(--stage-soft);text-align:center}
+.dlcw{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:10px}
+.dlist{display:grid;gap:8px;align-content:start}
+.sc .p small{display:block;font:500 11px "Noto Sans KR",sans-serif;color:var(--soft);text-align:right}
+/* hub2 : 수험생 키우기식 — 위 장면, 가운데 능력치, 아래 큰 행동 버튼 */
+.hub2{height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto auto auto auto;gap:7px}
+.hnext{display:flex;align-items:center;gap:10px;padding:6px 12px;border-radius:12px;background:var(--panel);border:1px solid var(--line);border-left:3px solid #e98a73}
+.hnext b{font-family:"Song Myung",serif;font-weight:400;font-size:22px;line-height:1;color:#f0a08a;white-space:nowrap}
+.hnext span{min-width:0;font-size:13px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hnext small{display:block;font-size:11px;color:var(--gold2)}
+.hscene{min-height:0}
+.hscene>.bgl::after{background:linear-gradient(180deg,rgba(8,10,16,.55),rgba(8,10,16,.05) 35%,rgba(8,10,16,.1) 60%,rgba(8,10,16,.85))}
+.hname{position:absolute;z-index:2;left:12px;top:10px;text-shadow:0 1px 6px rgba(0,0,0,.8)}
+.hname b{display:block;font-family:"Song Myung",serif;font-weight:400;font-size:22px;line-height:1.1}
+.hname span{font-size:12px;color:var(--gold2)}
+.hdd{position:absolute;z-index:2;right:10px;top:8px;text-align:right;padding:6px 10px;border-radius:12px;background:rgba(10,12,18,.62);border:1px solid rgba(226,199,106,.45);max-width:58%}
+.hdd span{display:block;font-size:11px;color:var(--stage-soft)}
+.hdd b{display:block;font-family:"Song Myung",serif;font-weight:400;font-size:30px;line-height:1.05;color:#f0a08a}
+.hdd small{display:block;font-size:11px;line-height:1.4;color:var(--stage-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hdd small.key{color:var(--gold2)}
+.hchr{position:absolute;z-index:1;left:50%;bottom:58px;transform:translateX(-50%);height:calc(100% - 120px);max-height:300px;aspect-ratio:3/4;border-radius:14px}
+.hchr>.pic{position:absolute;inset:0}
+.hdanger{position:absolute;z-index:2;left:10px;right:10px;bottom:30px;display:grid;grid-template-columns:auto auto auto minmax(0,1fr) 2em;gap:8px;align-items:center;font-size:12px}
+.hdanger .lbl2{color:#f0a08a;font-weight:500}.hdanger b{font-family:"Song Myung",serif;font-weight:400;font-size:15px;text-align:right}
+.hdanger .g{height:9px;border-radius:5px;background:rgba(255,255,255,.18);overflow:hidden}.hdanger .g i{display:block;height:100%}
+.lives i{width:20px;height:20px;font-size:11px}
+.hlast{position:absolute;z-index:2;left:10px;right:10px;bottom:8px;font-size:12px;color:var(--stage-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hlast b{color:#9fe0bb;font-weight:500}
+.hchips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.chip{position:relative;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:5px 6px 8px;text-align:center;overflow:hidden}
+.chip span{display:block;font-size:12px;color:var(--soft)}
+.chip b{display:block;font-family:"Song Myung",serif;font-weight:400;font-size:20px;line-height:1.1}
+.chip i{position:absolute;left:0;bottom:0;height:4px;width:var(--w);background:var(--c)}
+.hacts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pa2{text-align:left;min-height:70px;border:0;border-radius:14px;padding:9px 12px;color:#fff;font:14px/1.4 "Noto Sans KR",sans-serif;cursor:pointer;background:linear-gradient(160deg,color-mix(in srgb,var(--pc) 92%,#fff),color-mix(in srgb,var(--pc) 70%,#000));box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),0 3px 0 color-mix(in srgb,var(--pc) 50%,#000)}
+.pa2 b{display:block;font-family:"Song Myung",serif;font-weight:400;font-size:18px;line-height:1.25}
+.pa2 i{display:block;font-style:normal;font-size:12px;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pa2:active:not([disabled]){transform:translateY(2px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.pa2[disabled]{filter:grayscale(.8);opacity:.5;cursor:default}
+/* event popup */
+.popw{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:rgba(6,8,12,.45)}
+.pop{position:relative;width:100%;max-width:400px;border-radius:16px;background:var(--dlg);border:1px solid rgba(226,199,106,.6);padding:26px 16px 16px;box-shadow:0 16px 40px rgba(0,0,0,.5)}
+.ptab{position:absolute;left:50%;top:-15px;transform:translateX(-50%);padding:3px 16px;border-radius:999px;background:linear-gradient(#e4c47c,#b38d3f);color:#1b1408;font-family:"Song Myung",serif;font-size:16px;white-space:nowrap}
+.pop p{margin:0 0 14px;font-size:16px;line-height:1.7;text-align:center;color:var(--stage-ink)}
+.pop .chs{gap:8px}
+.pop .ch{background:linear-gradient(160deg,#3d5a8a,#263a5c);border-color:rgba(255,255,255,.18);text-align:center}
+.pop .ch:hover{background:linear-gradient(160deg,#4a6aa0,#2c4468)}
+@media(max-height:780px){.hacts{gap:6px}.pa2{min-height:52px;padding:6px 10px}.pa2 b{font-size:16px}.chip b{font-size:17px}.hdd b{font-size:24px}.hchr{bottom:52px;height:calc(100% - 110px)}}
+@media(max-height:690px){.pa2{min-height:46px}.pa2 i{display:none}.hlast{display:none}.hdanger{bottom:8px}.hchr{bottom:34px;height:calc(100% - 84px)}.hdd small.key{display:none}}
+/* brief */
+.brf-h{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.brf-h h2{margin:0;font-size:clamp(26px,4vw,34px);line-height:1.15}
+.ep{font-size:13px;font-weight:500;color:var(--tea)}
+.brf{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px}
+.card{border:1px solid var(--line);border-radius:16px;padding:16px 18px;background:var(--panel);box-shadow:var(--rule)}
+.card h3{margin:0 0 8px;font-size:21px}
+.card ul{margin:0;padding-left:18px;font-size:16px;line-height:1.7}
+.card li{margin:3px 0}
+.foecard{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;align-items:center}
+.foecard .f{width:72px;aspect-ratio:3/4;border-radius:10px}
+.foecard b{font-family:"Song Myung",serif;font-weight:400;font-size:21px;display:block}
+.buff{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;font-size:15px}
+.buff b{font-family:"Song Myung",serif;font-weight:400;font-size:18px;text-align:right;white-space:nowrap}
+.k{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:6px;background:var(--red);color:#fff;font-family:"Song Myung",serif;margin-right:8px}
+/* duel */
+.duel{height:100%;display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:16px}
+.duel .stage{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:16px}
+.foe{position:relative;z-index:1;width:100%;display:flex;flex-direction:column;align-items:center;gap:6px}
+.foe .f{width:min(100%,230px);aspect-ratio:3/4;border-radius:14px}
+.foe .who{font-family:"Song Myung",serif;font-size:24px;line-height:1.2}
+.bar{width:100%;height:12px;border-radius:6px;background:rgba(255,255,255,.18);overflow:hidden}
+.bar i{display:block;height:100%;transition:width .4s}
+.lbl{width:100%;display:flex;justify-content:space-between;font-size:13px;color:var(--stage-soft)}
+.say{font-size:15px;line-height:1.6;text-align:center;min-height:48px;color:var(--stage-ink);background:rgba(10,12,12,.55);border-radius:12px;padding:8px 12px;width:100%}
+.say.hot{color:#ffd0c8;border:1px solid rgba(184,50,42,.8)}
+.cards{display:flex;gap:6px;width:100%}
+.mine{width:100%}
+.cd{flex:1;min-height:46px;border:1px solid rgba(226,199,106,.6);border-radius:10px;background:rgba(10,12,12,.6);color:var(--stage-ink);font:500 13px "Noto Sans KR",sans-serif;cursor:pointer;padding:4px 6px}
+.cd[disabled]{opacity:.35;cursor:default}
+.qa{display:flex;flex-direction:column;min-height:0;background:var(--panel);box-shadow:var(--rule);border:1px solid var(--line);border-radius:18px;padding:18px 20px}
+.qh{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:500;color:var(--soft)}
+.qh .cmb{font-family:"Song Myung",serif;font-size:20px;color:var(--gold)}
+.tm{height:6px;border-radius:3px;background:var(--panel2);overflow:hidden;margin:8px 0 14px}
+.tm i{display:block;height:100%;background:var(--tea)}
+.tm.low i{background:var(--red)}
+.qq{font-size:clamp(20px,2.4vw,25px);font-weight:700;line-height:1.5;margin:0 0 16px}
+.ops{display:grid;gap:8px}
+.op{display:flex;gap:12px;align-items:center;text-align:left;min-height:54px;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:rgba(255,255,255,.03);color:var(--ink);font:500 17px/1.45 "Noto Sans KR",sans-serif;cursor:pointer}
+.op b{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--panel2);font-size:14px}
+.op:hover:not([disabled]){border-color:var(--tea)}
+.op.ok{border-color:var(--ok);background:rgba(127,201,160,.14)}
+.op.bad{border-color:var(--bad);background:rgba(240,143,128,.12)}
+.op.gone{opacity:.25;text-decoration:line-through}
+.op[disabled]{cursor:default}
+.ex{margin-top:12px;padding:12px 14px;border-left:3px solid var(--tea);background:var(--panel2);border-radius:0 10px 10px 0;font-size:15px;line-height:1.65}
+.hit{animation:hit .35s}
+@keyframes hit{30%{transform:translateX(-6px)}60%{transform:translateX(5px)}}
+/* result, pay, roster */
+.res{max-width:680px;margin:0 auto;text-align:center;padding-top:2vh}
+.res .gr{font-family:"Song Myung",serif;font-size:clamp(64px,11vw,104px);line-height:1;color:var(--gold)}
+.res h2{margin:6px 0;font-size:clamp(26px,4vw,34px)}
+.res p{font-size:17px}
+.res .st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0}
+.res .st div{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--panel)}
+.res .st b{display:block;font-family:"Song Myung",serif;font-weight:400;font-size:24px}
+.share{text-align:left;background:var(--panel);border:1px dashed var(--line);border-radius:12px;padding:12px 14px;font-size:14px;white-space:pre-wrap;margin:12px 0}
+.ends{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0}
+.ends span{font-size:13px;padding:2px 10px;border-radius:12px;border:1px solid var(--line);color:var(--soft)}
+.ends span.got{border-color:var(--gold);color:var(--ink)}
+.pay{max-width:640px;margin:0 auto;padding-top:2vh}
+.pay h2{font-size:clamp(28px,4.4vw,40px);margin:4px 0 10px;line-height:1.15}
+.ros-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.rosw{height:100%;display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:10px}
+.ros{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px;align-content:start}
+.rt{display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:500 12px/1.3 "Noto Sans KR",sans-serif;cursor:pointer;min-height:44px}
+.rt .f{width:100%;aspect-ratio:1;border-radius:7px}
+.rt span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.rt.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+#rosD{min-height:150px}
+.rc{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--panel);box-shadow:var(--rule)}
+.rc .f{width:96px;aspect-ratio:3/4;border-radius:10px}
+.rc b{font-family:"Song Myung",serif;font-weight:400;font-size:19px}
+.rc .r{font-size:13px;font-weight:500;color:var(--tea)}
+.rc p{margin:4px 0 0;font-size:14px;line-height:1.6;color:var(--soft)}
+.tag{display:inline-block;font-size:11px;padding:0 6px;border-radius:6px;border:1px solid var(--line);color:var(--soft);margin-left:4px;vertical-align:middle}
+@media(min-width:0){
+  .duel .stage>.bgl::after{background:linear-gradient(90deg,rgba(8,10,16,.55),rgba(8,10,16,.82))}
+  .me .nmk .note{display:none}
+  .lives i{width:18px;height:18px;font-size:11px}.next .dn{font-size:19px}
+  body{font-size:16px}
+  .top .nm{display:none}
+  .ttl{grid-template-columns:minmax(0,1fr);gap:4px;align-content:start}
+  .ttl .art{width:auto;height:17vh;max-width:none;margin:0 auto 4px}
+  .ttl h1{font-size:36px;text-align:center}.ttl h1 small{display:none}
+  .ttl p.lead{font-size:14px;line-height:1.6;margin:6px 0 10px}
+  .ser{gap:6px;margin-bottom:10px}.sc{grid-template-columns:38px minmax(0,1fr) auto;padding:6px 12px 6px 6px;gap:10px}.sc .f{width:38px;height:38px}.sc b{font-size:16px}.sc .note{display:none}.sc .p{font-size:15px}
+  .ttl .disc{font-size:11px;line-height:1.5;margin-top:8px!important}
+  .stage{border-radius:14px}
+  .chr{left:50%;transform:translateX(-50%);width:62%;bottom:auto;top:52px}
+  .chr.gone{transform:translateX(-50%) translateY(8px)}
+  .log{display:none}
+  .box{min-height:140px;padding:20px 18px 16px}.box .tx{font-size:17px;line-height:1.75}.box.fact .tx{font-size:15.5px}
+  .hub{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:8px}
+  .me{grid-template-columns:58px minmax(0,1fr);padding:9px 12px;gap:2px 12px}.me .f{width:62px}
+  .me .nmk b{font-size:21px}.me .nmk .rk{margin:2px 0;font-size:12px}
+  .stats{grid-template-columns:1fr 1fr;gap:5px 16px;margin-top:4px}.stt{grid-template-columns:2.4em minmax(0,1fr) 1.6em!important}.stt{font-size:13px;gap:8px}.stt .g{height:9px}.stt b{font-size:16px}
+  .dd{padding-top:6px;margin-top:2px}.dd .n{font-size:24px}
+  .next{font-size:13px;padding:5px 10px}.next b{font-size:15px}
+  .ssn{margin-bottom:6px}.ssn span{font-size:13px;padding:3px 0}
+  .pl{gap:6px}.pa{min-height:58px;padding:7px 12px}.pa b{font-size:17px}.pa span{font-size:12px;line-height:1.4;display:block}.pa i{font-size:12px}.pa.rest{min-height:46px}
+  .hlog{display:none}
+  .brf{grid-template-columns:minmax(0,1fr);gap:8px}.card{padding:12px 14px}.card h3{font-size:18px;margin-bottom:4px}.card ul{font-size:14px;line-height:1.55}.brf-h h2{font-size:24px}
+  .buff{font-size:13px;gap:2px 10px}.buff b{font-size:15px}.foecard{grid-template-columns:52px minmax(0,1fr)}.foecard .f{width:52px}
+  .duel{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:8px}
+  .duel .stage{padding:10px;display:grid;grid-template-columns:64px minmax(0,1fr);gap:4px 10px;align-items:center}
+  .foe{display:contents}.foe .f{width:64px;grid-row:1/3}.foe .fi{grid-column:2}.foe .who{font-size:18px}
+  .say{grid-column:1/3;min-height:0;font-size:13px;padding:6px 10px;text-align:left}.mine,.cards{grid-column:1/3}.cd{min-height:40px;font-size:12px}
+  .qa{padding:12px 14px}.qq{font-size:19px;margin-bottom:10px}.op{min-height:48px;font-size:16px;padding:8px 12px}.ex{font-size:14px;padding:8px 12px}
+}
+@media(min-width:0){.ros{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.rc{grid-template-columns:76px minmax(0,1fr);padding:10px;gap:12px}.rc .f{width:76px}.rc p{font-size:13px}#rosD{min-height:132px}}
+/* 짧은 휴대폰(높이 780px 이하): 한 화면에 들어가도록 압축 */
+@media(max-height:780px){
+  body{font-size:15px}
+  .top{padding-bottom:4px}.top .yr b{font-size:19px}.ib{min-height:36px;padding:4px 12px}
+  .ttl .art{height:11vh}.ttl h1{font-size:30px}.ttl p.lead{font-size:13px;line-height:1.5;margin:4px 0 8px}
+  .sc{padding:4px 10px 4px 4px}.sc .f{width:32px;height:32px}.sc b{font-size:15px}.btn{min-height:44px;padding:8px 18px;font-size:15px}
+  .me{padding:8px 10px}.stats{gap:3px 14px}.stt b{font-size:15px}
+  .next{font-size:12px;padding:4px 8px}.next .note{display:none}
+  .pa{min-height:46px;padding:6px 10px}.pa span{display:none}.pa b{font-size:16px}.pa.rest{min-height:40px}
+  .brf-h h2{font-size:21px}.brf-h .btn{min-height:42px}.card{padding:8px 12px}.card h3{font-size:16px}.card ul{font-size:13px;line-height:1.45;padding-left:16px}.card li{margin:1px 0}
+  .foecard{display:none}.buff{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto;font-size:12px;gap:2px 8px}.buff b{font-size:14px}
+  .duel .stage{padding:8px}.say{font-size:12px;padding:4px 8px}.lbl{font-size:12px}.bar{height:9px}.cd{min-height:40px}
+  .qa{padding:10px 12px}.tm{margin:4px 0 8px}.qq{font-size:17px;margin-bottom:8px}.op{min-height:42px;font-size:15px;padding:6px 10px}.op b{width:24px;height:24px}
+  .ex{font-size:13px;line-height:1.5;padding:6px 10px;margin-top:8px}#qx .row{margin-top:6px!important}#qx .btn{min-height:42px}
+  .box{min-height:118px;padding:18px 16px 14px}.box .tx{font-size:16px;line-height:1.7}.chr{width:56%}
+  .ros{gap:5px}.rt{font-size:11px;padding:3px}#rosD{min-height:120px}.rc .f{width:64px}.rc{grid-template-columns:64px minmax(0,1fr)}
+}
+@media(max-height:690px){
+  .ttl .art{display:none}.ttl p.lead{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .me .f{width:48px}.me{grid-template-columns:48px minmax(0,1fr)}
+  .card ul li:nth-child(n+5){display:none}
+  .foe .f{width:52px}.duel .stage{grid-template-columns:52px minmax(0,1fr)}.say{display:none}
+  .op{min-height:40px}.qq{font-size:16px}
+}
+/* 가로로 눕힌 휴대폰: 세로로 돌려 달라는 안내 */
+#rot{display:none}
+@media(orientation:landscape) and (max-height:500px){#rot{display:grid;position:fixed;inset:0;z-index:99;place-items:center;text-align:center;background:var(--bg);color:var(--ink);font:500 17px "Noto Sans KR",sans-serif;padding:24px}#rot b{display:block;font-family:"Song Myung",serif;font-weight:400;font-size:26px;margin-bottom:6px}}
+/* 인물이 장면에 서 있도록: 액자 대신 가장자리를 배경에 녹이고 대화창 뒤에 붙인다 */
+.stage .chr,.stage .hchr{border:0;border-radius:0;box-shadow:none;overflow:visible;
+  -webkit-mask-image:radial-gradient(ellipse 52% 66% at 50% 40%,#000 38%,transparent 100%);mask-image:radial-gradient(ellipse 52% 66% at 50% 40%,#000 38%,transparent 100%)}
+.stage .chr{top:auto;left:50%;bottom:96px;height:calc(100% - 150px);width:auto;max-width:100%;aspect-ratio:3/4;transform:translateX(-50%)}
+.stage .chr.gone{opacity:0;transform:translateX(-50%) translateY(10px)}
+.stage .chr>.pic,.stage .hchr>.pic{background:none}
+.stage .hchr{bottom:20px;height:calc(100% - 30px);max-height:none}
+/* 말로 때리기 */
+#foeBox{position:relative}
+.duel{position:relative}
+.zap{position:absolute;z-index:6;left:50%;top:18%;transform:translate(-50%,0) scale(.6);text-align:center;pointer-events:none;animation:zap 1.1s cubic-bezier(.2,.9,.3,1) forwards;width:90%}
+.zap .jab{display:inline-block;padding:3px 12px;border-radius:999px;background:#fff6dc;color:#3a1a0a;font:700 14px "Noto Sans KR",sans-serif;box-shadow:0 4px 0 #b38d3f}
+.zap b{display:block;margin-top:6px;font-family:"Song Myung",serif;font-weight:400;font-size:30px;color:#fff;text-shadow:0 0 12px #e2c76a,0 2px 0 #7a4a10,0 0 2px #000}
+.zap.crit .jab{background:#ffdf6b;font-size:16px}.zap.crit b{font-size:32px;color:#fff3c4}
+@keyframes zap{0%{opacity:0;transform:translate(-50%,60px) scale(.5)}25%{opacity:1;transform:translate(-50%,-10px) scale(1.15)}40%{transform:translate(-50%,-20px) scale(1) rotate(-3deg)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-50px) scale(1.05)}}
+.dmgn{position:absolute;z-index:7;right:14%;top:12%;font-family:"Song Myung",serif;font-size:34px;color:#ff8f7a;text-shadow:0 2px 0 #5a1208,0 0 8px #000;pointer-events:none;animation:dmg 1.2s ease-out forwards}
+.dmgn.crit{font-size:44px;color:#ffd56b}
+.dmgn.me{right:auto;left:50%;top:30%;transform:translateX(-50%);font-size:26px;white-space:nowrap;border:0;background:none;box-shadow:none;padding:0}
+@keyframes dmg{0%{opacity:0;transform:translateY(10px) scale(.6)}20%{opacity:1;transform:translateY(-6px) scale(1.25)}100%{opacity:0;transform:translateY(-40px) scale(1)}}
+.dmgn.me{animation-name:dmgme}@keyframes dmgme{0%{opacity:0;transform:translate(-50%,10px)}20%{opacity:1;transform:translate(-50%,-4px) scale(1.2)}100%{opacity:0;transform:translate(-50%,-30px)}}
+#ff.hurt{animation:hurt .5s}
+@keyframes hurt{0%,100%{filter:none;transform:none}20%{filter:brightness(1.8) sepia(1) saturate(4) hue-rotate(-30deg);transform:translateX(-8px) rotate(-3deg)}45%{transform:translateX(7px) rotate(2deg)}70%{transform:translateX(-4px)}}
+.qa{position:relative}
+.qa.struck{animation:struck .45s}
+@keyframes struck{0%,100%{box-shadow:var(--rule)}30%{box-shadow:inset 0 0 0 3px #c0473a,0 0 40px rgba(192,71,58,.6);transform:translateX(-6px)}60%{transform:translateX(5px)}}
+@media(prefers-reduced-motion:reduce){.zap,.dmgn{animation-duration:.01s}#ff.hurt,.qa.struck{animation:none}}
+@media(prefers-reduced-motion:reduce){.hit,.box .nx{animation:none}.stt .g i,.bar i,.chr{transition:none}}
+/* ===== 칼 결투 화면 ===== */
+.sw{position:relative;height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:8px}
+.sw .stage{overflow:hidden}
+.sw .stage>.bgl::after{background:linear-gradient(180deg,rgba(8,6,6,.55),rgba(8,6,6,.15) 30%,rgba(8,6,6,.35) 70%,rgba(8,6,6,.85))}
+.swtop{position:absolute;z-index:4;left:10px;right:10px;top:10px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.swn b{display:block;font-family:"Song Myung",serif;font-weight:400;font-size:17px;line-height:1.2;text-shadow:0 1px 6px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.swn.mine{text-align:right}
+.swn .bar{height:10px;border-radius:5px;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.25);overflow:hidden}
+.swn .bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#8e1f17,#e0533e);transition:width .25s}
+.swn.mine .bar i{background:linear-gradient(90deg,#c9a227,#ecd395);margin-left:auto}
+.swfoe{position:absolute;z-index:1;left:50%;bottom:6%;transform:translateX(-50%);height:82%;aspect-ratio:3/4;border-radius:16px;overflow:hidden;filter:drop-shadow(0 10px 30px rgba(0,0,0,.6))}
+.swfoe>.pic{position:absolute;inset:0}
+#ff.swfoe.hurt{animation:recoil .32s}
+@keyframes recoil{30%{transform:translateX(-50%) translateY(-6px) scale(.97) rotate(-2deg);filter:brightness(2.2) saturate(.2)}}
+.lanes{position:absolute;z-index:3;left:6%;right:6%;top:15%;bottom:8%;display:grid;grid-template-rows:repeat(3,1fr);gap:4px;pointer-events:none}
+.ln{position:relative;border-radius:12px;border:1px dashed rgba(255,255,255,.12);display:flex;align-items:center;padding-left:10px}
+.ln span{font-family:"Song Myung",serif;font-size:14px;color:rgba(255,255,255,.35)}
+.ln .ring{position:absolute;right:10%;top:50%;width:54px;height:54px;margin-top:-27px;border-radius:50%;border:3px solid transparent;transform:scale(1.9)}
+.ln.lit{border:2px solid #ff4a33;background:linear-gradient(90deg,rgba(255,60,40,.38),rgba(255,60,40,.08));box-shadow:0 0 26px rgba(255,60,40,.55) inset}
+.ln.lit span{color:#ffd0c8;font-size:20px}
+.ln.lit .ring{border-color:#ffdf6b;box-shadow:0 0 14px #ffdf6b}
+.ln.fake{animation:fk .18s 2}
+@keyframes fk{50%{background:rgba(255,255,255,.35)}}
+.sw .say{position:absolute;z-index:5;left:50%;bottom:12px;transform:translateX(-50%);max-width:92%;padding:6px 14px;border-radius:12px;background:rgba(10,8,8,.72);border:1px solid rgba(226,199,106,.45);font-size:14px;color:var(--stage-ink);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sw .say.hot{border-color:#e0533e;color:#ffd0c8}
+.fx{position:absolute;inset:0;z-index:6;pointer-events:none;overflow:hidden}
+.slashl{position:absolute;left:-20%;width:140%;height:6px;background:linear-gradient(90deg,transparent,#fff 45%,#ffe9a8 55%,transparent);box-shadow:0 0 18px #fff,0 0 40px #ffd56b;transform:rotate(var(--r)) scaleX(0);animation:sl .38s ease-out forwards}
+@keyframes sl{20%{transform:rotate(var(--r)) scaleX(1);opacity:1}100%{transform:rotate(var(--r)) scaleX(1);opacity:0}}
+.spark{position:absolute;left:50%;width:0;height:0}
+.spark i{position:absolute;width:6px;height:6px;border-radius:50%;background:#ffe27a;box-shadow:0 0 8px #ffb000;animation:sp .55s ease-out forwards}
+@keyframes sp{to{transform:rotate(var(--a)) translateX(var(--d));opacity:0}}
+.cutme{position:absolute;left:0;right:0;height:40%;background:radial-gradient(ellipse at center,rgba(220,20,10,.65),transparent 70%);animation:cm .6s forwards;transform:translateY(-30%)}
+@keyframes cm{to{opacity:0}}
+.pop2{position:absolute;left:50%;top:42%;transform:translateX(-50%);font-family:"Song Myung",serif;font-size:30px;color:#fff;text-shadow:0 2px 0 #000,0 0 10px #000;animation:pp .9s ease-out forwards;white-space:nowrap}
+.pop2.gold{color:#ffd56b;font-size:36px}.pop2.red{color:#ff7a66;font-size:34px;top:62%}.pop2.white{color:#fff}
+@keyframes pp{0%{transform:translate(-50%,10px) scale(.6);opacity:0}20%{transform:translate(-50%,0) scale(1.1);opacity:1}100%{transform:translate(-50%,-40px);opacity:0}}
+.flash{position:absolute;inset:0;z-index:7;pointer-events:none;animation:fl .45s forwards;border-radius:18px}
+.flash.perf{background:radial-gradient(circle,rgba(255,240,200,.55),transparent 70%)}
+.flash.phase{background:radial-gradient(circle,rgba(200,20,10,.5),transparent 75%)}
+@keyframes fl{to{opacity:0}}
+.sw.shake .stage{animation:shk .35s}
+@keyframes shk{20%{transform:translate(-7px,3px)}40%{transform:translate(6px,-4px)}60%{transform:translate(-4px,2px)}80%{transform:translate(3px,-1px)}}
+.sw.brink .stage{box-shadow:inset 0 0 60px rgba(200,20,10,.65)}
+.sw.slowmo .stage{filter:saturate(.35) contrast(1.15)}
+.cutin{position:absolute;z-index:8;left:0;right:0;top:30%;height:120px;display:flex;align-items:center;gap:14px;padding:0 18px;background:linear-gradient(90deg,rgba(120,10,6,.92),rgba(20,4,4,.85));border-top:2px solid #ffd56b;border-bottom:2px solid #ffd56b;animation:ci .5s ease-out}
+.cutin .pic{position:relative;width:90px;height:110px;border-radius:10px;flex:none}
+.cutin b{font-family:"Song Myung",serif;font-weight:400;font-size:40px;color:#ffe9a8;text-shadow:0 0 14px #ff9b3b;letter-spacing:.08em}
+@keyframes ci{from{transform:translateX(-100%)}}
+.swpad{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:10px;align-items:stretch}
+.blk{display:grid;grid-template-rows:repeat(3,1fr);gap:6px}
+.bk{min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:500 18px "Song Myung",serif;cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:0 16px}
+.bk small{font:500 12px "Noto Sans KR",sans-serif;color:var(--soft)}
+.bk.on{background:linear-gradient(#e4c47c,#b38d3f);color:#1b1408;border-color:var(--gold)}.bk.on small{color:#3a2a10}
+.bk:active{transform:translateY(2px)}
+.cutw{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:6px}
+.five{display:flex;gap:5px;justify-content:center}
+.five i{width:14px;height:22px;clip-path:polygon(50% 0,100% 20%,70% 100%,30% 100%,0 20%);background:rgba(255,255,255,.15)}
+.five i.on{background:linear-gradient(#ffe9a8,#c9a227);box-shadow:0 0 8px #ffd56b}
+.cut{border-radius:16px;border:0;background:linear-gradient(#cf5a4b,#7c2219);color:#fff6ee;font:400 28px "Song Myung",serif;cursor:pointer;min-height:110px;box-shadow:0 4px 0 #4a120c}
+.cut.open{animation:op .5s infinite alternate;background:linear-gradient(#ff7a5a,#b8322a)}
+@keyframes op{to{box-shadow:0 0 24px #ff9b6b,0 4px 0 #4a120c}}
+.cut.full{background:linear-gradient(#ffe27a,#c9a227);color:#2a1a04;animation:op .4s infinite alternate}
+.cut[disabled]{opacity:.5}
+.swinfo{text-align:center;font-size:12px;color:var(--soft)}
+@media(max-height:720px){.bk{min-height:42px;font-size:16px}.cut{min-height:88px;font-size:24px}}
+@media(prefers-reduced-motion:reduce){.slashl,.spark i,.pop2,.flash,.cutin{animation-duration:.01s}.sw.shake .stage,.swfoe.hurt{animation:none}}
+.five.off{visibility:hidden}
+
+</style>
+</head>
+<body>
+<div id="rot"><div><b>세로로 돌려 주세요</b>대막리지는 세로 화면에 맞춰져 있습니다.</div></div>
+<div id="app">
+  <header class="top">
+    <span class="nm">대막리지</span>
+    <span class="yr" id="yr"></span>
+    <button class="ib" id="tRos">인명록</button>
+    <button class="ib" id="tHome">처음</button>
+  </header>
+  <main style="min-height:0;position:relative">
+    <section class="scr on" id="sTitle"></section>
+    <section class="scr" id="sNov"></section>
+    <section class="scr" id="sHub"></section>
+    <section class="scr" id="sBrf"></section>
+    <section class="scr" id="sDuel"></section>
+    <section class="scr" id="sRes"></section>
+    <section class="scr" id="sPay"></section>
+    <section class="scr" id="sRos"></section>
+  </main>
+</div>
+
+<script>
+{
+"use strict";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+/* 대막리지: 다섯 자루의 칼 — 이야기 데이터 (엔진은 서라벌 막내아들과 같음)
+   '*' = 연개소문 본인, 'F' = 실제 기록, '' = 서술 */
+const ME='연개소문';
+const BORN=603; /* 603년설. 594년설도 있다 */
+
+/* ===== 인물 ===== */
+const CH={
+  '연개소문':{h:'연개소문',r:'연씨 가문의 맏아들',n:'고구려 말의 권력자. 642년 정변으로 막리지가 되어 군사와 정치를 모두 쥐었다. 몸에 칼 다섯 자루를 차고 다녔다고 전한다.',L:{hat:'helm',robe:'#5a1f1a',beard:2,age:1,skin:1}},
+  '연태조':{h:'연태조',r:'서부대인 · 대대로',n:'연개소문의 아버지. 연씨 집안은 대대로 막리지를 지냈다고 천남생 묘지명은 전한다.',L:{hat:'gwan',robe:'#3d2a22',beard:2,age:2,skin:1}},
+  '백노':{h:'백노',r:'눈먼 칼잡이 · 연씨 집 식객',n:'살수 싸움 뒤 연태조가 거둔 눈먼 늙은이. 어디서 왔는지 아무도 모른다. 소년에게 살아남는 칼을 가르친다.',fic:1,L:{hat:'top',robe:'#4a4a48',beard:2,age:2,skin:2}},
+  '고환':{h:'고환',r:'평양 대귀족의 적자 · 화친파',n:'연씨 집안을 무너뜨리려는 평생의 숙적. 영류왕 곁에서 당과의 화친을 이끈다.',fic:1,L:{hat:'gwan',robe:'#2b3d5a',beard:1,age:1,skin:0}},
+  '서화':{h:'서화',r:'연개소문의 아내',n:'변경 장수의 딸. 사료에는 연개소문 아내의 이름이 전하지 않는다. 이 게임에서 지어낸 인물이다.',fic:1,L:{hat:'bun',robe:'#6b2f3a',beard:0,age:0,skin:0}},
+  '수교위':{h:'수나라 교위',r:'살수에서 살아남은 수나라 장교',n:'612년 살수에서 무너진 수나라 별동대의 낙오병.',fic:1,L:{hat:'helm',robe:'#6a5a2a',beard:2,age:1,skin:2}},
+  '자객':{h:'복면 자객',r:'누군가 보낸 칼',n:'얼굴을 가린 자객.',fic:1,L:{hat:'top',robe:'#1d1d1f',beard:0,age:1,skin:2}},
+  '흑의무사':{h:'흑의 무사',r:'고환의 사병',n:'검은 옷의 사병 무리.',fic:1,L:{hat:'helm',robe:'#151515',beard:1,age:1,skin:2}},
+  '근위대장':{h:'왕궁 근위대장',r:'영류왕의 마지막 칼',n:'정변의 밤 왕궁 문을 지킨 장수.',fic:1,L:{hat:'helm',robe:'#7a6a2a',beard:2,age:1,skin:1}},
+  '을지문덕':{h:'을지문덕',r:'고구려 장군',n:'612년 살수에서 수나라 별동대 30만 5천을 무너뜨렸다. 돌아간 자는 2,700명이었다.',L:{hat:'helm',robe:'#2d4a3a',beard:2,age:2,skin:1}},
+  '영양왕':{h:'영양왕',r:'고구려 26대 왕',n:'수나라의 네 차례 침공을 모두 막아 냈다. 618년에 죽었다.',L:{hat:'crown',robe:'#5a2a6a',beard:2,age:2,skin:1}},
+  '영류왕':{h:'영류왕',r:'고구려 27대 왕',n:'영양왕의 이복동생. 당과 화친하며 천리장성을 쌓았다. 642년 연개소문에게 죽었다.',L:{hat:'crown',robe:'#4a2a5a',beard:2,age:2,skin:0}},
+  '보장왕':{h:'보장왕',r:'고구려 28대이자 마지막 왕',n:'영류왕의 조카. 642년 연개소문이 왕으로 세웠다.',L:{hat:'crown',robe:'#3a2a5a',beard:1,age:1,skin:0}},
+  '김춘추':{h:'김춘추',r:'신라 진골 · 훗날 태종 무열왕',n:'642년 군사를 청하러 평양에 왔다가 갇혔다. 거짓 약조로 풀려났다.',L:{hat:'gwan',robe:'#1f6f6b',beard:1,age:1,skin:1}},
+  '선도해':{h:'선도해',r:'고구려 신하',n:'갇힌 김춘추에게 토끼와 거북이 이야기를 들려주었다고 삼국사기는 전한다.',L:{hat:'gwan',robe:'#4a4a3a',beard:2,age:2,skin:1}},
+  '상리현장':{h:'상리현장',r:'당 태종의 사신',n:'644년 정월 고구려에 와서 신라를 치지 말라는 황제의 뜻을 전했다.',L:{hat:'gwan',robe:'#8a6a1a',beard:1,age:1,skin:1}},
+  '당태종':{h:'당 태종 이세민',r:'당 2대 황제',n:'645년 직접 고구려를 쳤다. 안시성에서 88일 만에 물러났다.',L:{hat:'crown',robe:'#a8862a',beard:2,age:1,skin:1}},
+  '설인귀':{h:'설인귀',r:'당나라 장수',n:'645년 흰 옷을 입고 앞장서 싸워 이름을 얻었다.',L:{hat:'helm',robe:'#e8e4da',beard:1,age:0,skin:1}},
+  '고연수':{h:'고연수',r:'고구려 북부 욕살',n:'645년 고혜진과 15만 군을 이끌고 안시성을 구하러 왔다가 주필산에서 당에 항복했다.',L:{hat:'helm',robe:'#3a3a5a',beard:2,age:1,skin:1}},
+  '부복애':{h:'부복애',r:'당나라 과의',n:'645년 안시성 앞 토산을 지키던 당 장교. 자리를 비운 사이 토산을 고구려에 빼앗겼다.',L:{hat:'helm',robe:'#8a7a3a',beard:1,age:1,skin:2}},
+  '신라성주':{h:'신라 성주',r:'신라 북변의 성주',n:'655년 고구려·백제·말갈의 공격을 받은 신라 북쪽 33성 가운데 한 곳의 성주.',fic:1,L:{hat:'helm',robe:'#2d5a3a',beard:1,age:1,skin:2}},
+  '방효태':{h:'방효태',r:'당 옥저도총관',n:'662년 사수에서 연개소문과 싸우다 아들 13명과 함께 전사했다.',L:{hat:'helm',robe:'#9a7a2a',beard:2,age:2,skin:1}},
+  '남생':{h:'연남생',r:'맏아들',n:'634년생. 아버지가 죽은 뒤 막리지 자리를 이었으나 동생들에게 쫓겨 666년 당에 투항했다.',L:{hat:'gwan',robe:'#5a2a1a',beard:1,age:0,skin:1}},
+  '남건':{h:'연남건',r:'둘째 아들',n:'형 남생을 몰아내고 아버지의 자리를 차지했다. 668년 평양성이 함락될 때까지 싸웠다.',L:{hat:'helm',robe:'#3a1a1a',beard:1,age:0,skin:1}},
+  '남산':{h:'연남산',r:'셋째 아들',n:'형 남건과 함께 남생에게 맞섰다. 668년 보장왕과 함께 당에 항복했다.',L:{hat:'gwan',robe:'#4a3a2a',beard:0,age:0,skin:0}},
+  '연정토':{h:'연정토',r:'연개소문의 아우',n:'666년 남쪽 12성을 이끌고 신라에 투항했다.',L:{hat:'gwan',robe:'#3a3a2a',beard:1,age:1,skin:1}}
+};
+
+/* ===== 능력치 (엔진 열쇠는 서라벌과 같고 이름만 바꿈) ===== */
+const STAT=[['hak','병법','#6f9bd1'],['mu','무예','#d0604c'],['gyo','권세','#9d8fd6'],['mang','인망','#d8b46a'],['che','체력','#86b070']];
+const RANK=['연씨 집 아이','조의','소형','대형','위두대형','서부대인'];
+const RANK_NEED=[0,25,45,65,85,110];
+const YRS=[612,618,624,629,634,641,642,644,645,650,655,660,662,665];
+const PLACES=[
+  {id:'temple',t:'경당',d:'활과 글, 병서를 익힌다',g:{hak:[2,3],mang:[0,1],che:[-8,-6]}},
+  {id:'hwarang',t:'백노의 칼',d:'눈먼 스승에게 살아남는 칼을 배운다',g:{mu:[2,3],che:[-12,-9]}},
+  {id:'envoy',t:'귀족 연회와 저잣거리',d:'평양의 권력과 민심을 읽는다',g:{gyo:[1,3],mang:[1,2],che:[-8,-6]}},
+  {id:'rest',t:'집에서 쉬기',d:'몸을 추스른다',g:{che:[24,32]},rest:1}
+];
+/* 642년 정변 뒤 장소 이름 */
+const PLACES2={temple:'군영 병법 회의',hwarang:'다섯 자루 수련',envoy:'막리지의 조정',rest:'서화의 방'};
+
+/* ===== 프롤로그: 665년 임종에서 612년으로 ===== */
+const PRO=[
+  ['','665년 겨울, 평양. 막리지의 침전.'],
+  ['','벽에 칼 다섯 자루가 걸려 있다. 그 아래 누운 노인은 숨이 얕다.'],
+  ['','문 밖에서 세 아들의 목소리가 엉켰다. 누가 먼저 들어갈 것인가로.'],
+  ['*','……저것들이 내 숨이 끊기기도 전에 칼자루를 더듬는구나.'],
+  ['서화','들어오라 할까요.'],
+  ['*','아직. 저 소리를 좀 더 들어야겠소. 내가 무엇을 남겼는지.'],
+  ['F','연개소문이 물속에서 태어났다고 스스로 말해 사람들을 현혹했다는 전승이 있다. 또 몸에 칼 다섯 자루를 차고 다녀 아무도 감히 쳐다보지 못했다고 삼국사기는 적었다.'],
+  ['*','사람들은 내가 물에서 났다고 하지. 아니다. 나는 피에서 났다.'],
+  ['*','처음 칼을 잡은 날을 기억한다. 강물이 붉었다. 나는 아홉 살이었다.'],
+  ['','612년 봄. 수나라 113만이 요하를 건넜다는 소식이 평양에 닿았다.'],
+  ['','사람들은 수를 세다 그만두었다. 군사가 떠나는 데만 40일이 걸렸다고 했다.'],
+  ['','그날 밤. 담장 밖에서 누군가 오래 서 있다 사라졌다. 아침에 보니 개가 죽어 있었다.'],
+  ['연태조','고씨 집 사람들이다. 전쟁 통에 정적의 씨를 말리려는 거지. 소문아. 아비는 성으로 간다. 집을 지켜라.'],
+  ['*','"저도 칼을 주십시오."'],
+  ['연태조','칼은 그것을 놓지 않을 각오가 선 자가 잡는 것이다. 너는 아직 아니다.'],
+  ['*','아버지는 칼을 차고 말에 올랐다. 나에게는 칼이 없었다.'],
+  ['','아버지의 말이 고개 너머로 사라졌다. 죽은 개를 묻으며 손이 떨렸다. 무서워서가 아니었다. 아무것도 쥐고 있지 않아서였다.'],
+  ['','그날 밤부터 나는 장작 패는 손도끼를 베개 밑에 두고 잤다. 손잡이를 쥐어야 잠이 왔다.']
+];
+
+/* ===== 결투 (해마다 큰 사건) =====
+   lv: 상대의 속도(1~10). feint: 속임수 확률. noCut: 베면 지는 결투(막기만). hits: 이기려면 막아야 할 수 */
+const DUELS={
+ 612:[
+  {id:'d1',t:'살수의 붉은 물',yr:'612년 7월',foe:'수교위',stat:'che',lv:1,feint:0,bg:'battlefield',
+   sc:[['','7월. 살수에서 수나라 별동대가 무너졌다. 30만 5천 가운데 요동으로 돌아간 자는 2,700명이었다.'],['','살아남은 낙오병들이 산을 타고 마을로 흘러들었다. 해 질 녘, 연씨 집 농장의 곡간 뒤.'],['','수나라 갑옷을 걸친 사내가 하인 노파의 머리채를 잡고 있었다.'],['수교위','쌀. 쌀을 내놔라. 열흘을 굶었다.'],['','노파가 비명을 질렀다. 사내의 칼이 들렸다.'],['*','몸이 먼저 움직였다. 장작 패는 손도끼를 집어 들었다.'],['수교위','……고구려 새끼로구나. 네 아비가 우리 형제 서른을 강에 처박았지.'],['*','"그 사람을 놔라."'],['수교위','놓으면? 네가 쌀을 주겠느냐, 목을 주겠느냐.'],['','사내가 노파를 밀쳐 내고 칼을 겨눴다. 굶주린 눈이 짐승 같았다.'],['*','힘으로는 못 이긴다. 곡간 안은 어둡고, 쌀가마가 천장까지 쌓여 있다. 나는 그 안의 길을 눈 감고도 안다.'],['','나는 등을 돌려 곡간 안으로 뛰었다. 사내가 쫓아 들어왔다.']],
+   brief:['612년 수 양제는 113만 대군을 이끌고 고구려를 쳤다고 수서는 적었다.','우중문·우문술이 이끈 별동대 30만 5천이 평양 30리 앞까지 왔다.','을지문덕은 거짓으로 져 주며 그들을 끌어들인 뒤 살수에서 뒤를 쳤다.','요동까지 살아 돌아간 자는 2,700명이었다.','이 결투와 수나라 교위는 지어낸 이야기다.'],
+   say:{start:'아이 손에 도끼라. 우습구나.',mid:'요, 요놈 봐라……',phase:'굶은 놈은 물러서지 않는다!',low:'크윽, 이 눈빛은 뭐냐……',lose:'고구려 놈은 어려도 독하군. 그래 봐야 죽는다.',win:'……살수 물이…… 이렇게 차가웠던가.'},
+   win:[['','어둠 속에서 쌀가마를 밀었다. 사내가 깔려 넘어지는 순간, 도끼로 발목을 찍었다. 다시. 또 다시.'],['','사내가 기어서 달아나려 했다. 나는 그의 등에 올라탔다. 도끼가 어깨에 박혔다. 손을 놓을 수가 없었다.'],['*','손바닥이 찢어져 피가 흘렀다. 내 피인지 그의 피인지 알 수 없었다.'],['','말발굽 소리. 아버지가 돌아왔다. 그 뒤에 지팡이를 짚은 낯선 노인이 있었다.'],['백노','이놈이 베었소? 눈이 멀어도 피 냄새는 맡소. 어린놈 피가 아니오.'],['연태조','……소문아. 손을 펴라.'],['*','펴지지 않았다. 손가락 하나하나를 아버지가 직접 떼어 냈다.'],['백노','대인. 이 아이를 내게 주시오. 칼을 놓지 못하는 손은 칼을 배워야 하오. 안 그러면 언젠가 그 손이 주인을 죽이오.']],
+   lose:[['','쌀가마가 빗나갔다. 사내의 손이 내 멱살을 잡아 들어 올렸다. 칼끝이 옆구리를 갈랐다.'],['','사내가 두 번째 칼을 들었을 때, 노파가 아궁이의 불붙은 장작을 사내의 등에 던졌다. 사내가 비명을 지르며 돌아섰다.'],['','그 틈에 곡간 문간에서 지팡이 소리가 났다. 아버지를 따라 낙오병을 쫓던 눈먼 노인이었다.'],['백노','피 냄새를 따라왔더니 아이 피로구나. 쯧.'],['','노인의 지팡이 속에서 칼이 나왔다. 한 번. 사내가 쓰러졌다.'],['백노','아이야. 살고 싶으면 내일 새벽 우물가로 오너라. 칼 쥐는 법부터 다시 가르쳐 주마.'],['*','옆구리의 상처는 평생 남았다. 그날 나는 처음 알았다. 지면 죽는다.']]}
+ ],
+ 618:[
+  {id:'d2',t:'왕이 바뀌는 밤',yr:'618년 가을',foe:'자객',stat:'hak',lv:3,feint:.1,bg:'court',
+   sc:[['','618년 9월. 영양왕이 죽었다. 수나라를 네 번 물리친 왕이었다.'],['F','같은 해 수나라가 망하고 당나라가 섰다. 고구려에서는 영양왕의 이복동생 건무가 왕위에 올랐다. 영류왕이다.'],['연태조','새 왕은 싸움에 지쳤다. 당과 화친하자는 자들이 왕의 귀를 잡을 것이다.'],['*','"화친하자는 자들이 누굽니까."'],['연태조','고씨 집안. 그 적자 고환이 네 또래다. 오늘 상중 연회에서 너를 보자고 했다.'],['','연회장. 상복 차림의 소년이 술잔을 건넸다. 눈매가 가늘고 웃음이 얇았다.'],['고환','연씨 집 맏아들이 수나라 놈을 도끼로 찍었다지. 짐승은 어릴 때 길들여야 하는데.'],['*','"길들이려거든 손을 넣어 보시오. 물리는 건 그쪽이오."'],['고환','하하. 오늘 밤 조심해서 들어가게. 상중엔 길이 어둡다.'],['','그날 밤 돌아오는 골목. 등불이 꺼졌다. 지붕 위에서 기왓장 밟는 소리가 났다.']],
+   brief:['영양왕은 590년부터 618년까지 재위하며 수나라의 침공을 모두 막아 냈다.','618년 수나라가 망하고 이연이 당을 세웠다(당 고조).','영류왕(건무)은 영양왕의 이복동생이다. 612년 평양에 상륙한 수 수군을 결사대로 무찔렀다.','영류왕은 즉위 뒤 당에 사신을 보내며 화친했다.','고환과 이 자객은 지어낸 인물이다.'],
+   say:{start:'……',mid:'(숨소리가 거칠어진다)',phase:'(두 번째 칼이 소매에서 나온다)',low:'……도련님, 저는……',lose:'연씨 집 씨는 오늘 마른다.',win:'(복면이 벗겨진다. 낯익은 얼굴이다)'},
+   win:[['','복면 아래는 우리 집 마부 돌쇠였다. 어릴 적 나를 말에 태워 주던 손이었다.'],['자객','……고씨 집에서 제 아들을 데려갔습니다. 도련님 목을 가져가야 돌려준다고……'],['','그가 말을 끝내기 전에 지붕 위에서 화살이 날아와 그의 목을 꿰뚫었다. 입을 막는 화살이었다.'],['*','증인은 죽었다. 그래도 그 화살은 남았다. 이것을 아버지께 보이면 고씨 집안을 칠 수 있다.'],['연태조','……그 시체를 강에 버려라.'],['*','"아버지!"'],['연태조','새 왕이 선 지 열흘이다. 지금 고씨를 치면 왕은 우리를 먼저 친다. 너는 오늘 자객을 만난 적이 없다.'],['*','"돌쇠의 아들은요."'],['연태조','……이미 죽었을 것이다. 고씨는 쓴 칼을 남겨 두지 않는다.'],['','그날 밤 돌쇠를 강에 띄웠다. 거적을 덮다가 손이 멈췄다. 그 손으로 나를 처음 말에 태워 준 사람이었다.'],['*','아버지는 뒤돌아보지 않았다. 나는 끝까지 보았다. 거적이 물속으로 사라질 때까지.'],['*','나는 그날 두 가지를 배웠다. 증거보다 때가 먼저다. 그리고 내 집 안에도 칼이 있다.']],
+   lose:[['','칼이 어깨를 파고들었다. 골목 바닥에 쓰러졌다.'],['','자객이 달아나며 입으로 무언가를 불었다. 목덜미가 따끔했다. 독침이었다.'],['','숨이 막혀 올 때, 누군가 내 목에 입을 대고 피를 빨아 뱉었다. 백노였다. 노인의 입술이 검게 변해 갔다.'],['백노','(피를 뱉으며) ……늙은이 입으로 독을 빨았으니 나는 사흘 앓겠구나. 너는 사흘 더 산 것이다.'],['백노','소문아. 너는 오늘 죽었다. 내가 없었다면. 그걸 잊지 마라.']]}
+ ],
+ 624:[
+  {id:'d3',t:'백노의 마지막 시험',yr:'624년 봄',foe:'백노',stat:'mu',lv:4,feint:.2,bg:'pyongyang',
+   sc:[['','624년. 당 고조가 도사를 보내 영류왕 앞에서 노자를 강론하게 했다. 평양은 화친의 말로 가득했다.'],['','새벽 우물가. 스물한 살. 조의(皂衣)의 검은 옷을 입은 지 세 해. 백노가 칼 다섯 자루를 땅에 꽂아 두고 기다리고 있었다.'],['백노','열두 해를 가르쳤다. 오늘은 진검이다. 봐주지 않는다. 네 목을 노린다.'],['*','"스승님은 눈이 머셨습니다."'],['백노','그래서 네가 이길 줄 아느냐. 눈먼 놈 칼은 소리를 벤다. 숨을 쉬면 죽는다.'],['*','"왜 칼이 다섯 자루입니까."'],['백노','네 앞에 적이 하나만 서는 날은 오지 않는다. 등 뒤, 옆구리, 발목, 목. 칼은 손이 닿는 모든 곳에 있어야 한다.'],['백노','하나를 놓쳐도 넷이 남는다. 그게 살아남는 칼이다. 넷을 다 놓치면, 여기가 네 무덤이다.'],['','노인이 칼을 뽑았다. 바람 소리가 멎었다. 이번에는 칼등이 아니라 날이었다.']],
+   brief:['624년 당 고조는 도사를 보내 천존상과 도법을 전하고 노자를 강론하게 했다. 영류왕과 백성 수천 명이 들었다고 삼국사기는 적었다.','고구려에는 젊은이들이 글과 활쏘기를 익히는 경당이 있었다.','조의(皂衣)는 고구려의 관등 이름이다.','연개소문이 칼 다섯 자루를 찼다는 이야기는 신당서와 삼국사기에 전한다.','백노와 이 결투는 지어낸 이야기다.'],
+   say:{start:'숨을 쉬었구나. 왼쪽이다.',mid:'좋다. 이제 겨우 사람 칼이다.',phase:'다섯 자루를 다 써 봐라!',low:'……그래. 그거다.',lose:'아직이다. 다섯 해 더.',win:'미친놈…… 팔을 내주다니.'},
+   win:[['','넷째 칼까지 튕겨 나갔다. 스승의 칼이 목으로 들어왔다.'],['','나는 피하지 않았다. 왼팔을 들어 칼날을 뼈로 받았다. 칼이 뼈에 박혀 멈췄다.'],['','오른손의 다섯째 칼로 스승의 칼등을 내리쳤다. 쇠가 부러지는 소리.'],['백노','……팔 하나를 내주고 칼을 꺾었구나.'],['*','"하나를 놓쳐도 넷이 남는다 하셨습니다. 팔도 둘입니다."'],['백노','미친놈. ……그래, 그 미친 게 살아남는 칼이다.'],['','노인은 부러진 칼을 버리고, 다섯 자루를 하나씩 내 허리와 등에 채웠다. 왼팔에서 피가 멈추지 않았다.'],['백노','이것을 차고 다니면 아무도 너를 똑바로 보지 못할 것이다. 대신 너도 평생 누구에게도 등을 보이지 못한다.']],
+   lose:[['','스승의 칼이 내 손목을 쳤다. 칼 세 자루가 흙바닥에 떨어졌다.'],['백노','하나를 놓치면 넷이 남는다고 했다. 너는 셋을 놓쳤다.'],['','칼끝이 내 이마를 그었다. 피가 눈으로 흘러 앞이 보이지 않았다.'],['백노','이제 너도 눈이 멀었다. 내일부터 다섯 해, 장성 축조장 막노동꾼으로 보내 주마. 거기서 살아 돌아오면 다섯 자루를 주마. 죽으면 거기까지인 놈이다.'],['*','이마의 흉터는 평생 남았다. 사람들은 그것을 보고 고개를 숙였다.']]}
+ ],
+ 629:[
+  {id:'d4',t:'상주의 칼',yr:'629년 겨울',foe:'흑의무사',stat:'gyo',lv:4,feint:.15,noCut:1,hits:7,bg:'court',
+   sc:[['','아버지 연태조가 죽었다. 서부대인의 자리가 비었다.'],['F','삼국사기는 연개소문의 아버지가 죽자 나라 사람들이 그의 성격이 잔인하고 포악하다며 미워해 자리를 잇지 못하게 했다고 적었다.'],['','대대로 회의. 귀족 수십 명이 둘러앉았다. 가운데 상복 차림의 내가 섰다.'],['고환','연태조 대인은 훌륭했소. 그러나 그 아들은 열 살에 사람을 도끼로 찍었고, 지금도 칼을 다섯 자루나 차고 다니오.'],['고환','이런 자에게 서부의 군사를 맡기면, 그 칼이 언제 이 회의장을 향할지 누가 아오.'],['','고환의 등 뒤에서 검은 옷의 무사 하나가 앞으로 나섰다.'],['고환','증명해 보시오. 그대가 짐승이 아니라는 것을. 이 사람이 칼을 휘둘러도 그대는 칼을 뽑지 마시오.'],['*','함정이다. 칼을 뽑으면 포악한 짐승이 되고, 뽑지 않으면 죽는다.'],['','무사가 칼을 뽑았다. 회의장의 누구도 말리지 않았다.']],
+   brief:['삼국사기 열전은 아버지를 동부(또는 서부)대인이라 적었고, 영류왕 본기는 연개소문을 서부대인이라 불렀다. 이 게임은 서부대인으로 쓴다.','아버지가 죽자 귀족들이 성격을 문제 삼아 계승을 막았다.','연개소문은 머리를 숙여 사죄하고, 잘못하면 물러나겠다고 하여 겨우 자리를 이었다.','이번 결투는 칼집으로 막기만 해야 한다. 베면 진다.','고환과 흑의 무사는 지어낸 인물이다.'],
+   say:{start:'뽑아라. 뽑는 순간 너는 끝이다.',mid:'칼집으로 버티는구나.',phase:'대인들, 보시오! 저 눈이 짐승의 눈이오!',low:'……어째서 뽑지 않느냐.',lose:'피를 흘리는 상주라. 그래도 자리는 못 준다.',win:'(무사가 칼을 거둔다)'},
+   win:[['','일곱 번을 막았다. 칼집이 쪼개졌고, 손등에서 피가 흘렀다. 칼은 끝내 뽑지 않았다.'],['','회의장이 조용해졌다. 무사가 고환을 돌아보았다.'],['고환','……참는 것도 재주로군. 그러나 자리는 별개요.'],['*','이제 마지막 한 수가 남았다. 저들의 입으로 "좋다"는 말이 나오게 해야 한다.']],
+   lose:[['','세 번째 칼을 막지 못했다. 칼날이 어깨를 갈랐다. 나는 칼자루를 잡았다가, 놓았다.'],['','피를 흘리며 서 있는 상주를 보고 귀족 몇이 고개를 돌렸다.'],['고환','보시오. 칼자루를 잡았소. 짐승은 짐승이오.'],['*','몸도 체면도 잃었다. 이제 남은 것은 무릎뿐이다.']]}
+ ],
+ 634:[
+  {id:'d5',t:'핏줄의 밤',yr:'634년 가을',foe:'흑의무사',stat:'che',lv:5,feint:.2,bg:'pyongyang',
+   sc:[['F','631년부터 고구려는 부여성에서 바다에 이르는 천리장성을 쌓기 시작했다. 16년이 걸렸다.'],['','634년. 아내 서화가 첫아들을 낳았다. 이름을 남생이라 지었다.'],['','서화는 변경 장수의 딸이었다. 시집올 때 혼수 대신 은장도 한 자루를 가져왔다.'],['서화','당신을 닮았어요. 울지도 않고 노려보기만 해요.'],['*','"……나를 닮으면 안 되는데."'],['서화','왜요.'],['*','"나를 닮은 놈은 적이 많소."'],['','그날 밤. 산실 담장 너머로 횃불이 아니라 어둠이 넘어왔다. 검은 옷 다섯.'],['*','고환이다. 증거는 없다. 그러나 이 집에 아들이 태어난 날을 아는 자는 몇 되지 않는다.'],['서화','남생을 데리고 뒷문으로 갈게요.'],['*','"아니. 이 방에 있으시오. 이 문은 내가 지키오."']],
+   brief:['천리장성은 631년에 쌓기 시작해 647년경 끝났다. 북쪽 부여성에서 남쪽 바닷가 비사성까지 이어졌다.','당이 고구려가 세운 경관(전승 기념물)을 허문 일이 축성의 배경으로 꼽힌다.','맏아들 남생은 634년에 태어났다(천남생 묘지명).','남생은 아홉 살에 선인이 되었다고 묘지명은 적었다.','습격 장면은 지어낸 이야기다.'],
+   say:{start:'아이부터 찾아라.',mid:'혼자서 문 하나를 막는다고?',phase:'나머지는 담을 넘어라!',low:'이, 이놈은 칼이 몇 자루야……',lose:'문이 열렸다!',win:'(마지막 무사가 담장 밖으로 달아난다)'},
+   win:[['','다섯 중 넷이 문 앞에 쓰러졌다. 하나는 달아났다.'],['','방문을 열었다. 서화가 아이를 품고 은장도를 쥐고 있었다. 손이 떨리지 않았다.'],['서화','다 끝났어요?'],['*','"아니. 시작이오."'],['*','달아난 놈의 허리에 고씨 집 패가 있었다. 이번에는 버리지 않았다. 품에 넣었다.']],
+   lose:[['','넷째 무사의 칼이 내 허벅지를 꿰뚫었다. 하나가 방으로 뛰어들었다.'],['','비명. 그러나 서화의 비명이 아니었다. 서화가 산실의 화로를 걷어차 엎었다. 불씨와 재가 무사의 얼굴을 덮친 틈에 은장도가 그의 목에 박혔다.'],['서화','……당신만 칼을 차는 줄 알았어요?'],['*','다리를 절며 일어섰다. 아들은 살았다. 내 칼이 아니라 아내의 칼로.']]}
+ ],
+ 641:[
+  {id:'d6',t:'장성으로 가는 길',yr:'642년 정월',foe:'고환',stat:'mu',lv:6,feint:.25,bg:'battlefield',
+   sc:[['','642년 정월. 왕명이 내려왔다.'],['영류왕','서부대인 연개소문은 천리장성의 축조를 감독하라.'],['F','삼국사기는 영류왕 25년(642) 봄 정월, 왕이 서부대인 연개소문에게 장성 쌓는 일을 감독하게 했다고 적었다. 신당서는 귀족들이 그를 죽이려고 모의했다고 전한다.'],['*','평양에서 떼어 내 변방에서 죽이겠다는 뜻이다.'],['서화','가지 마세요.'],['*','"왕명이오. 안 가면 역적이고, 가면 죽소. 그러니 가는 길에 살 길을 찾아야지."'],['','평양 북문 밖, 눈 덮인 고개. 길 한가운데 말 한 필이 서 있었다. 언덕 위로 활을 든 그림자 서른.'],['고환','배웅을 나왔네. 장성은 춥다더군.'],['*','"그대 혼자 나왔다면 칼로 끝냈을 텐데."'],['고환','혼자 나왔네. 저 궁수들은 왕의 군사야. 내가 아니라 왕명이 자네를 지켜보는 거지. 칼을 뽑아 보게. 자네 칼이 먼저인지 왕명이 먼저인지.']],
+   brief:['642년 정월 영류왕은 서부대인 연개소문에게 천리장성 축조 감독을 맡겼다.','귀족들과 왕은 연개소문을 죽이려 모의했다고 신당서·삼국사기는 전한다.','천리장성은 이때 마무리 단계였다.','이 결투가 끝나면 무료 이야기가 끝난다.','고환과 이 결투는 지어낸 이야기다.'],
+   say:{start:'스물네 해. 그날 도끼부터 싫었다.',mid:'칼이 다섯이면 무엇하나. 손은 둘이다.',phase:'궁수들, 시위를 당겨라!',low:'……이 괴물 같은……',lose:'장성에 묻힐 것도 없겠군.',win:'쏘지 마라. 여기서 죽이면 영웅이 된다.'},
+   win:[['','고환의 칼이 눈밭에 꽂혔다. 언덕 위 서른 개의 시위가 일제히 당겨졌다.'],['','나는 다섯 자루의 칼자루를 모두 쥐었다. 화살 서른 대. 다섯 자루로는 모자라다.'],['고환','(피를 뱉으며) 쏘지 마라. ……여기서 죽이면 영웅이 되지. 평양 백성들이 눈밭에서 죽은 연개소문을 노래할 걸세.'],['*','"끝을 보자, 고환."'],['고환','끝은 장성에서 보게 될 걸세. 자네가 오늘 여기서 내 목을 치면, 내일 평양의 자네 처자식은 역적의 노비가 되네. 왕께서 그렇게 정하셨지.'],['고환','가게. 그 차가운 돌무더기 속에서 천천히 썩게. 칼 한 번 못 뽑고.'],['','그가 말을 돌렸다. 궁수들은 내가 고개를 넘을 때까지 활을 내리지 않았다.'],['*','왕이 정했다. 그 한마디면 충분했다. 이제 나를 죽이려는 자들의 이름을 다 안다. 왕까지.']],
+   lose:[['','고환의 칼이 갑옷 틈을 파고들었다. 무릎이 눈밭에 꺾였다.'],['고환','쏘지 마라. 여기서 죽이면 영웅이 되지. 장성에서 병들어 죽게 둬라.'],['','그가 내 다섯 자루 가운데 하나를 뽑아 눈밭에 내던졌다. 칼은 골짜기 아래로 사라졌다.'],['고환','넷이 남았군. 장성에 도착할 때쯤엔 몇 자루가 남을까.'],['*','부하들이 나를 말에 묶어 장성으로 끌고 갔다. 나는 골짜기 아래 사라진 칼의 자리를 끝까지 보았다.']]}
+ ],
+ 642:[
+  {id:'d7',t:'피의 열병식',yr:'642년 10월',foe:'근위대장',stat:'mu',lv:6,feint:.25,bg:'court',
+   sc:[['','642년 10월. 연개소문이 평양 남쪽 성 밖에서 열병식을 연다는 소식이 돌았다.'],['','장성에서 데려온 부하들. 서부의 군사들. 성대한 술자리를 차려 놓고 대신들을 불렀다.'],['F','삼국사기와 신당서는 연개소문이 군사를 사열한다며 잔치를 차리고 대신들을 불러, 온 자 100여 명을 모두 죽였다고 적었다.'],['고환','(술잔을 들며) 장성 감독이 무슨 돈으로 이런 잔치를. 대인, 혹시 돌아갈 마음이 없는 게요?'],['*','"없소. 이제부터 평양이 내 장성이오."'],['','북이 울렸다. 군사들이 일제히 칼을 뽑았다.'],['고환','반역이다! 막아라!'],['*','"장성으로 나를 보낸 것도, 죽이려 한 것도 그대들이오. 나는 그대들이 쓴 판에 칼만 얹었을 뿐이오."'],['','술상이 엎어졌다. 첫 번째 칼을 뽑았다. 고환은 혼란 속에 사라졌다.'],['','피 묻은 말을 몰아 왕궁으로 달렸다. 열병식의 비명이 먼저 궁에 닿아 있었다.'],['','궁문 앞에 수레를 엎어 쌓은 방벽. 그 위에 궁수 스물, 한가운데 근위대장이 창을 들고 서 있었다.']],
+   brief:['642년 10월 연개소문은 열병식을 핑계로 대신 100여 명을 죽였다.','곧바로 궁에 들어가 영류왕을 죽였다. 시신을 잘라 구덩이에 버렸다고 사서는 전한다.','왕의 조카 장(藏)을 왕으로 세웠다. 보장왕이다.','연개소문은 막리지가 되어 군사와 정치를 모두 쥐었다. 삼국사기는 막리지라 적었고, 후대에는 흔히 대막리지라 부른다.','근위대장과 고환은 지어낸 인물이다.'],
+   say:{start:'이 문은 왕의 문이다. 역적은 못 지나간다.',mid:'대신들의 피가 아직 마르지도 않았구나.',phase:'궁수! 지붕 위의 궁수들은 뭘 하느냐!',low:'……왕이시여, 송구하옵니다.',lose:'역적의 목은 성문에 걸린다.',win:'(창이 부러진다. 궁문이 열린다)'},
+   win:[['','창대가 부러졌다. 근위대장이 궁문에 등을 대고 무너졌다.'],['','궁 안은 조용했다. 영류왕은 옥좌가 아니라 기둥 뒤에 있었다.'],['영류왕','……소문아. 네 아비는 충신이었다.'],['*','"그래서 아버지는 대인 자리 하나 물려주지 못하고 돌아가셨습니다."'],['F','이날 영류왕은 죽었다. 기록은 그 죽음이 참혹했다고만 전한다.'],['','며칠 뒤. 서른 남짓의 왕족 하나가 떨리는 손으로 왕관을 받았다.'],['보장왕','……대인은 이제 무엇이 되시렵니까.'],['*','"막리지. 이 나라의 칼이 되겠습니다. 전하께서는 이 나라의 얼굴이 되십시오."']],
+   lose:[['','근위대장의 창이 옆구리를 꿰뚫었다. 말에서 떨어졌다. 창이 다시 들렸다.'],['','등 뒤에서 화살 열 대가 날아가 근위대장의 가슴에 박혔다. 장성에서 데려온 내 궁수들이었다.'],['*','남의 화살로 연 문이다. 그래도 문은 열렸다.'],['','창을 뽑아 버리고 옆구리를 천으로 동였다. 내 발로 계단을 올랐다. 한 걸음마다 피가 고였다.'],['F','이날 영류왕은 죽었다. 기록은 그 죽음이 참혹했다고만 전한다.'],['*','상처는 반년 동안 아물지 않았다. 대신들은 그것을 보고 수군거렸다. "하늘이 벌을 내린다."']]}
+ ],
+ 644:[
+  {id:'d8',t:'황제의 칙서',yr:'644년 정월',foe:'근위대장',stat:'gyo',lv:5,feint:.3,bg:'pyongyang',foeName:'당 사신 호위장',
+   sc:[['','644년 정월. 당 태종의 사신 상리현장이 평양에 왔다.'],['상리현장','신라는 대국에 충성하는 나라요. 고구려와 백제는 신라를 치지 마시오. 그렇지 않으면 내년에 군사를 내어 치겠다는 것이 황제의 뜻이오.'],['*','"옛날 수나라가 쳐들어왔을 때 신라가 그 틈에 우리 땅 500리를 빼앗았소. 돌려주지 않으면 싸움은 그치지 않소."'],['F','삼국사기에 따르면 연개소문은 이렇게 답했고, 상리현장은 "지난 일을 어찌 따지느냐"고 했으나 연개소문은 끝내 따르지 않았다.'],['상리현장','요동은 본디 중국 땅이었소. 황제께서 그것도 따지지 않으시는데, 변방의 신하가 황명을 거역하오?'],['','귀족들이 숨을 죽였다. 보장왕의 손이 떨렸다. 여기서 고개를 숙이면 정변의 명분이 무너진다. 고개를 들면 전쟁이다.'],['*','(칙서를 받아 촛불 가까이 가져간다) "전하. 이 종이에는 고구려 백성의 목숨값이 적혀 있습니다. 신이 대신 읽겠습니다. 불로."'],['','칙서 끝이 타들어 갔다. 사신 뒤의 호위장이 칼을 뽑아 촛대를 내리쳤다.'],['','"황제의 글에 손을 댄 자, 그 팔을 자르겠다!"'],['상리현장','막리지. 이 칼부림은 황제 폐하께 대한 선전포고로 알겠소.'],['','사신단 호위무사 열둘이 일제히 칼을 뽑아 나를 둘러쌌다. 고구려 군사들도 칼을 뽑았다. 연회장 한가운데 두 나라의 칼끝이 맞닿았다.'],['*','(첫 번째 칼을 뽑으며) "사신 어른. 고구려 연회에서는 고기를 썰 때 칼을 쓰오. 오늘 밤 장안으로 돌아갈 목이 몇인지 세어 보시오."']],
+   brief:['643년 신라는 당에 고구려·백제의 공격을 호소했다.','644년 정월 당 태종은 상리현장을 보내 신라를 치지 말라고 요구했다.','연개소문은 수나라 침공 때 신라가 빼앗은 500리 땅을 돌려받아야 한다며 거절했다.','당 태종은 이 거절을 침공의 명분 가운데 하나로 삼았다.','칙서를 태운 일과 호위장과의 결투는 지어낸 이야기다.'],
+   say:{start:'황제의 칼은 여기서도 황제의 칼이다.',mid:'동쪽 칼도 제법 무겁군.',phase:'사신 어른, 물러나십시오! 이자는 사신을 죽일 겁니다!',low:'……이건 연회가 아니다……',lose:'대국의 칼 앞에 무릎을 꿇어라.',win:'(호위장의 칼이 사신의 발 앞에 떨어진다)'},
+   win:[['','호위장의 칼이 상리현장의 발 앞에 떨어졌다. 그 위로 타다 남은 칙서 조각이 내려앉았다.'],['*','"사신을 해치면 고구려가 먼저 오랑캐가 되오. 그대는 살아서 돌아가 황제께 전하시오. 고구려는 칼을 다섯 자루 차고 기다리겠다고."'],['상리현장','……막리지는 오늘의 이 불을 평생 후회할 것이오.'],['*','"후회는 살아남은 자의 사치요."'],['','사신이 돌아간 밤. 요동의 모든 성에 봉화를 손질하고 군량을 들이라는 명을 내렸다.'],['','보장왕이 조용히 물었다. "막리지, 이길 수 있소?" 나는 대답하지 않았다.']],
+   lose:[['','호위장의 칼등이 내 손목을 쳤다. 칼 한 자루가 바닥을 굴렀다. 그의 칼끝이 내 목에 닿았다.'],['상리현장','거기까지. 막리지의 목은 황제께서 직접 거두실 것이오.'],['','당나라 수행원들이 웃었다. 귀족들의 시선이 내 등에 꽂혔다.'],['','사신이 돌아간 뒤 조정에 소문이 돌았다. 막리지가 당나라 장수 앞에서 무릎을 꿇었다고.'],['','그 소문을 낸 귀족 셋을 붙잡았다. 셋 모두 정변 때 살려 둔 자들이었다.'],['*','두려움은 지켰다. 그러나 이제 평양 사람들은 내가 질 수도 있다는 것을 안다. 그게 가장 위험하다.']]}
+ ],
+ 645:[
+  {id:'d9',t:'흰 옷의 장수',yr:'645년 6월',foe:'설인귀',stat:'mu',lv:7,feint:.3,bg:'battlefield',need:()=>!!S.flags.front,
+   sc:[['','645년. 당 태종이 직접 군사를 이끌고 요하를 건넜다.'],['F','4월 개모성, 5월 요동성, 6월 백암성이 차례로 무너졌다. 요동성에서만 1만여 명이 죽고 4만 명이 사로잡혔다고 기록은 전한다.'],['','6월. 북부 욕살 고연수와 고혜진이 15만 군을 이끌고 안시성을 구하러 떠났다.'],['고연수','막리지, 당군은 지쳤습니다. 단숨에 밀어붙이겠습니다.'],['*','"밀지 마시오. 진을 치고 버티며 저들의 군량길만 끊으시오. 황제는 기다리지 못하는 사람이오."'],['','그러나 고연수는 안시성 앞 40리에서 진을 펼쳤다. 주필산. 당 태종이 기다리던 땅이었다.'],['','전령의 말을 듣자마자 말을 달렸다. 주필산 아래 골짜기. 고구려 군이 무너지고 있었다.'],['','나는 쓰러진 고구려 깃발을 모아 골짜기 동쪽 길에 세우게 했다. 패잔병이 그리로 몰린 것처럼. 당의 추격 선봉이 그 깃발을 향해 달려왔다.'],['','그 한가운데, 흰 옷을 입은 젊은 장수 하나가 창과 활을 번갈아 들며 고구려 진을 가르고 있었다.'],['*','저자를 멈추지 않으면 15만이 다 죽는다.']],
+   brief:['645년 6월 고연수·고혜진이 15만 군으로 안시성을 구하러 왔다.','주필산 전투에서 당 태종의 유인에 걸려 대패했고, 두 사람은 3만 6천여 명과 함께 항복했다.','설인귀는 이 싸움에서 흰 옷을 입고 앞장서 이름을 얻었다(구당서).','연개소문이 주필산에 직접 왔다는 기록은 없다. 이 결투는 지어낸 이야기다.','중국 경극 「독목관」은 연개소문과 설인귀의 싸움을 다룬 전설이다.'],
+   say:{start:'동쪽의 막리지인가. 황제께 바칠 목이로군.',mid:'칼 다섯 자루의 소문은 거짓이 아니었군.',phase:'흰 옷은 피를 숨기지 못한다. 오늘은 그대의 피다!',low:'……이런 자가 동쪽에 있었나.',lose:'막리지를 잡았다! 황제 폐하!',win:'기병들, 막리지를 둘러싸라!'},
+   win:[['','설인귀의 창이 두 동강 났다. 그가 활을 잡는 순간, 그 어깨에 내 칼이 박혔다.'],['','그러나 그 뒤로 당 기병 수천이 골짜기를 메우며 밀려왔다. 주필산의 고구려 본진이 무너지고 있었다.'],['설인귀','(어깨를 움켜쥐고) 막리지를 둘러싸라! 놓치지 마라!'],['','부하 열이 말머리를 돌려 당 기병 속으로 뛰어들었다. 그 틈으로 나는 골짜기를 빠져나왔다. 열 가운데 돌아온 자는 없었다.'],['','도망치는 등 뒤로 고구려 군사 수천이 길을 따라 빠져나왔다. 그러나 대부분은 늦었다.'],['F','고연수와 고혜진은 끝내 당에 항복했다. 당 태종은 그들을 앞세워 안시성으로 향했다.'],['*','싸움은 이겼다. 전쟁은 지고 있다. 이제 안시성 하나뿐이다.']],
+   lose:[['','설인귀의 화살이 투구를 뚫었다. 피가 눈을 가렸다.'],['','부하 다섯이 몸으로 나를 막았다. 다섯 모두 돌아오지 못했다.'],['*','"……놔라. 다섯이 죽었다. 내가 다섯 자루를 찬 대가가 이것이냐."'],['F','고연수와 고혜진은 끝내 당에 항복했다. 당 태종은 그들을 앞세워 안시성으로 향했다.'],['*','이마에 새 흉터가 생겼다. 백노가 남긴 흉터 바로 아래였다.']]},
+  {id:'d10',t:'안시성의 흙산',yr:'645년 9월',foe:'부복애',stat:'hak',lv:7,feint:.35,bg:'battlefield',
+   sc:[['','안시성. 당 태종은 석 달째 이 작은 성 하나를 넘지 못하고 있었다.'],['F','당군은 60일 동안 연인원 50만 명을 동원해 성 동남쪽에 성벽보다 높은 흙산을 쌓았다고 삼국사기는 적었다.'],['','나는 평양에서 보낸 별동대와 함께 안시성 뒤편 산속에 숨어 있었다. 당군의 군량길을 끊으며 석 달을 버텼다.'],['','밤. 성주의 밀사가 줄을 타고 내려왔다. "흙산이 기울고 있습니다. 무너지는 날, 성주께서 결사대를 내보내 흙산을 차지하십니다."'],['','"막리지께서는 당군 진영에서 흙산으로 오르는 길목을 막아 주십시오. 증원군이 올라오면 결사대는 몰살입니다."'],['','새벽. 굉음과 함께 흙산이 무너지며 성벽 한쪽을 덮쳤다. 성문이 열리고 결사대 수백이 흙더미 위로 쏟아졌다.'],['','당군 진영이 깨어났다. 흙산 길목으로 증원군이 몰려왔다. 그 앞에 갑옷 끈도 못 맨 장교 하나가 칼을 빼 들고 달려왔다. 흙산을 지키라는 명을 받고 자리를 비웠던 자, 부복애였다.'],['부복애','어차피 자리를 비운 죄로 목이 달아날 몸이다! 고구려 막리지의 목을 들고 가면 황제께서 살려 주실 것이다! 결사대, 저 늙은이 하나만 베어라!'],['*','"황제의 칼을 걱정할 때가 아니다. 네 목은 지금 내 칼끝에 걸려 있다."']],
+   brief:['안시성은 645년 6월부터 9월까지 당군을 버텼다.','당군이 쌓은 흙산이 무너지며 성벽을 쳤고, 성 안의 고구려군 수백 명이 나가 흙산을 차지했다.','흙산을 지키던 과의 부복애는 자리를 비웠다가 참수되었다. 당 태종은 사흘 동안 흙산을 되찾으려다 실패했다.','당 태종은 9월에 철수했다.','안시성주의 이름 양만춘은 후대에 전해진 이름이다. 연개소문의 별동대가 길목을 막았다는 것은 지어낸 이야기다.'],
+   say:{start:'흙산을 내줄 순 없다!',mid:'황제께서 보고 계신다!',phase:'증원군, 길을 뚫어라!',low:'……내 목이 날아간다……',lose:'길이 뚫렸다! 흙산으로!',win:'(부복애가 진흙 속에 무릎을 꿇는다)'},
+   win:[['','부복애가 진흙 속에 무릎을 꿇었다. 증원군은 좁은 길목에서 서로 밟히며 물러났다.'],['','흙산 꼭대기에 고구려 깃발이 섰다. 성주의 깃발이었다.'],['','당군은 사흘 밤낮 흙산을 되찾으려 했다. 사흘 내내 실패했다. 부복애는 자기 진영으로 끌려가 목이 베였다.'],['F','당 태종은 9월 18일 군사를 돌렸다. 떠나며 성주에게 비단 100필을 내려 그 충절을 칭찬했다고 기록은 전한다.'],['','산 위에서 철수하는 황제의 깃발을 보았다.'],['*','이 성을 지킨 것은 성주와 성 사람들이다. 나는 그 문 앞에 서 있었을 뿐이다. ……그래도 황제는 돌아간다.']],
+   lose:[['','부복애의 칼이 내 허벅지를 그었다. 증원군 일부가 길목을 뚫고 흙산으로 올라갔다.'],['','흙산 위에서 결사대와 증원군이 뒤엉켰다. 결사대 절반이 진흙 속에 묻혔다.'],['','그러나 성주가 두 번째 결사대를 이끌고 나왔다. 흙산은 끝내 고구려의 것이 되었다.'],['F','당 태종은 9월 18일 군사를 돌렸다.'],['*','내가 막지 못한 길로 올라간 자들 때문에 결사대 수백이 죽었다. 그들의 이름을 나는 모른다.']]}
+ ],
+ 655:[
+  {id:'d11',t:'북쪽 서른세 성',yr:'655년 정월',foe:'신라성주',stat:'hak',lv:7,feint:.4,bg:'battlefield',
+   sc:[['','645년 이후 당은 해마다 작은 군사로 고구려를 괴롭혔다. 나라는 지쳐 갔다.'],['F','649년 당 태종이 죽었다. 유언으로 고구려 원정을 그만두라 했다고 전한다. 그러나 그의 아들 고종은 그 뜻을 따르지 않았다.'],['','655년 정월. 백제·말갈과 함께 신라 북쪽을 쳤다.'],['남생','아버님, 서른세 성 가운데 스물을 떨어뜨렸습니다. 신라가 당에 사신을 보냈다는 소식입니다.'],['*','"당이 움직이기 전에 끝내야 한다. 남은 성은 포위만 하고 기다려라."'],['','그날 밤. 전령이 뛰어 들어왔다. "둘째 도련님이 명을 어기고 성문을 쳤습니다! 성 안으로 들어갔다가 문이 닫혔습니다!"'],['남생','……공을 세우려다 독 안에 들어갔군요.'],['*','남생의 목소리에 걱정보다 다른 것이 섞여 있었다.'],['*','"성문을 깨면 남건이 먼저 죽는다. 성 밑 물길을 찾아라."'],['','자정. 성벽 밑 얼어붙은 수로로 정예 스물과 함께 기어 들어갔다. 안에서 성문 빗장을 내렸다.'],['','불타는 성문 안. 남건이 부하 몇과 함께 마당 한가운데 몰려 있었다. 그 앞을 신라 성주가 막아섰다.']],
+   brief:['655년 정월 고구려는 백제·말갈과 함께 신라 북쪽 33성을 빼앗았다(삼국사기 신라본기).','신라 무열왕(김춘추)은 당에 구원을 청했다.','당은 그해 정명진·소정방을 보내 고구려를 쳤다.','649년 당 태종이 죽고 고종이 즉위했다.','신라 성주와 두 아들의 일은 지어낸 이야기다.'],
+   say:{start:'아들을 데려가려거든 나를 넘어라.',mid:'고구려 막리지가 직접 오다니.',phase:'궁수들! 늙은 막리지부터 쏴라!',low:'……신라는 잊지 않을 것이다.',lose:'아비와 아들을 함께 묻어 주마!',win:'(성주가 칼을 버린다)'},
+   win:[['','신라 성주가 칼을 버렸다. 성 안의 백성들은 이미 서문으로 빠져나간 뒤였다.'],['신라성주','나를 베시오. 그러나 백성은 쫓지 마시오.'],['*','"그대를 살려 보내겠소. 가서 김춘추에게 전하시오. 평양 감옥의 문은 아직 열려 있다고."'],['남건','……아버님, 저는—'],['*','(남건의 뺨을 친다) "네 공 때문에 부하 서른이 죽었다."'],['','그날 밤 남생은 아버지가 둘째를 때렸다며 웃었다고 했다. 남건은 아버지가 형 앞에서 자기를 때렸다며 울었다고 했다.'],['*','둘 다 내 아들이다. 그래서 무서웠다.']],
+   lose:[['','성주의 칼이 투구 끈을 끊었다. 성벽 위에서 화살이 쏟아졌다. 어깨에 둘이 박혔다.'],['','남건이 내 앞을 막아서며 성주를 베었다. 성은 떨어졌다. 공은 둘째의 것이 되었다.'],['남건','아버님, 쉬십시오. 이제 칼은 저희가 들겠습니다.'],['*','쉬라는 말. 아들의 입에서 처음 들었다. 칭찬인지 칼인지 알 수 없었다.']]}
+ ],
+ 660:[
+  {id:'d12',t:'돌아온 그림자',yr:'660년 가을',foe:'고환',stat:'gyo',lv:8,feint:.45,bg:'court',
+   sc:[['F','660년 7월. 당 소정방과 신라 김유신이 백제를 쳤다. 사비성이 떨어지고 의자왕이 항복했다. 고구려의 남쪽 방패가 사라졌다.'],['','그해 가을. 평양에 투서 한 장이 돌았다. "막리지는 늙었다. 큰아들은 당과 손잡으려 한다."'],['남생','아버님, 저는 결코—'],['*','"안다. 이 글씨는 네 것이 아니다. 열여덟 해 전에 본 글씨다."'],['','나는 그날 문지기들에게 일렀다. 오늘 밤 검은 옷의 늙은이가 오면 길을 비켜 주라고.'],['','밤. 막리지부 깊숙한 곳. 등불 하나가 흔들렸다.'],['고환','늙었군, 소문. 경비가 이토록 허술해서야. 내 칼이 자네 목에 닿는 줄도 몰랐겠지.'],['*','"아니. 문지기들에게 길을 비켜 주라 일렀소. 그대가 내 아들들에게 무슨 독을 풀었는지, 그대 입으로 직접 들어야겠기에."'],['고환','……역시 늙어도 이리로군. 열병식에서 나를 놓친 게 자네 평생의 실수였지.'],['*','"그대는 백제에 숨어 있었구려. 백제가 망하니 갈 곳이 없어 돌아왔소?"'],['고환','갈 곳이 없어서가 아니라 갈 때가 되어서 왔네. 자네 아들들이 서로를 보는 눈을 봤지. 내가 할 일은 거의 없더군.'],['고환','나는 칼로 자네를 못 이겼네. 그래서 자네 피로 이기기로 했지.'],['','고환이 소매를 털었다. 노란 연기가 피어올랐다. 유황 냄새. 눈이 타는 듯했다.'],['고환','눈먼 스승에게 배웠다지. 오늘은 자네도 눈을 감고 싸워 보게.']],
+   brief:['660년 7월 나당 연합군이 백제를 멸망시켰다.','백제 멸망으로 고구려는 남쪽의 당·신라와 북쪽의 당 사이에 끼었다.','같은 해 11월 당은 고구려 원정군을 편성했다.','연개소문 말년에 아들들 사이의 불화가 있었다는 것은 일본서기의 유언 기록에서 짐작할 수 있다.','고환과 이 결투는 지어낸 이야기다.'],
+   say:{start:'열여덟 해. 오늘로 끝내자.',mid:'숨이 차는구나, 막리지.',phase:'자네 아들들은 이미 내 말을 들었네!',low:'……그래도…… 자네는 진다. 아들들 손에.',lose:'다섯 자루도 늙으면 녹슨다.',win:'……물과 고기라…… 웃기는군.'},
+   win:[['','고환이 등불 아래 쓰러졌다.'],['고환','……나를 베어도 소용없네. 자네 아들들은 이미 서로를 적으로 보고 있어. 내가 가르친 게 아닐세. 자네를 보고 배운 거지.'],['*','"……"'],['고환','칼로 왕을 베고, 칼로 대신을 베고. 아들들도 칼로 아비 자리를 얻으려 하겠지. 잘 가르쳤네, 소문.'],['','그가 숨을 거두었다. 나는 한참 동안 칼을 거두지 못했다.'],['*','숙적은 죽었다. 그런데 이긴 것 같지가 않았다.']],
+   lose:[['','고환의 칼이 내 가슴 갑옷을 비껴 어깨에 박혔다. 늙은 몸이 바닥에 무너졌다.'],['','고환이 마지막 칼을 들었을 때, 문을 부수고 들어온 것은 남생이었다.'],['','남생의 칼이 고환의 등을 꿰뚫었다.'],['남생','아버님!'],['*','"……네가 나를 살렸구나."'],['','그러나 다음 날 남건과 남산은 이렇게 수군거렸다. "형님이 아버님의 목숨을 쥐었다."']]}
+ ],
+ 662:[
+  {id:'d13',t:'사수의 눈보라',yr:'662년 봄',foe:'방효태',stat:'hak',lv:9,feint:.5,bg:'battlefield',
+   sc:[['F','661년 당은 소정방·계필하력·방효태 등을 보내 고구려를 쳤다. 소정방은 평양성을 포위했다.'],['','662년 봄. 평양 서쪽 사수. 눈보라가 강을 덮었다.'],['','당 옥저도총관 방효태가 강가에 진을 쳤다. 그 곁에 아들 열셋이 있었다.'],['남생','아버님, 춥습니다. 저들도 춥습니다. 얼음이 두꺼워지면 저들이 건너옵니다.'],['*','"아니. 우리가 건넌다. 저들은 남쪽 사람들이다. 이 추위에 손가락이 굳는다."'],['','예순 살의 몸이었다. 갑옷이 무거웠다. 다섯 자루를 모두 찼다.'],['서화','이번에는 다섯 자루를 다 가져가지 마세요. 무거워요.'],['*','"……다섯 자루 다 가져가겠소. 이번이 마지막일지 모르니."'],['','새벽. 눈보라 속에서 강가의 척후병 여섯을 하나씩 소리 없이 눕혔다. 그리고 얼어붙은 사수를 건넜다. 방효태의 진이 깨어났을 때는 이미 늦었다.'],['방효태','동쪽의 늙은 막리지인가! 아들들아, 아비 곁을 떠나지 마라!']],
+   brief:['661년 당은 소정방 등을 보내 평양성을 포위했다.','662년 2월 연개소문은 사수에서 당 옥저도총관 방효태의 군을 공격했다.','방효태와 그의 아들 13명이 모두 전사하고 군이 전멸했다고 삼국사기와 자치통감은 적었다.','큰 눈이 내리자 소정방도 포위를 풀고 돌아갔다.','이 해 연개소문은 예순 살쯤이었다(603년설 기준).'],
+   say:{start:'아들 열셋이 내 칼이다!',mid:'늙은이가 어찌 이리 빠른가!',phase:'아들들아, 아비를 둘러싸라!',low:'……아들들아…… 미안하다……',lose:'동쪽 막리지의 목을 장안으로!',win:'(방효태가 아들의 시신 곁에 무릎을 꿇는다)'},
+   win:[['','눈보라가 걷혔을 때 강가에 서 있는 당나라 사람은 없었다.'],['','방효태는 아들들 곁에 쓰러져 있었다. 마지막까지 아들들의 이름을 불렀다고 했다.'],['*','열세 아들이 아비 곁을 떠나지 않았다. 아비를 위해 함께 죽었다.'],['*','……내 아들 셋은 나를 위해 함께 죽을까. 아니면 내가 죽기를 기다릴까.'],['F','이 싸움 뒤 큰 눈이 내리자 소정방도 평양성의 포위를 풀고 돌아갔다.'],['','평양으로 돌아오는 길. 손가락이 굳어 칼을 놓을 수 없었다. 쉰 해 전처럼.']],
+   lose:[['','방효태의 아들 하나가 내 말의 다리를 베었다. 얼음 위로 굴러떨어졌다.'],['','남건이 군사를 이끌고 강을 건너왔다. 방효태의 진은 결국 무너졌다.'],['F','방효태와 아들 13명이 모두 전사했다. 큰 눈이 내리자 소정방도 포위를 풀었다.'],['','그러나 사람들은 말했다. 사수의 공은 둘째 아들 남건의 것이라고.'],['*','얼음물에 빠진 몸은 다시는 데워지지 않았다. 그해부터 기침이 멈추지 않았다.']]}
+ ]
+};
+const FREE_UNTIL=641;
+const DBG={};
+
+/* ===== 그해의 소식 (실제 역사) ===== */
+const NEWS={
+ 618:'수나라가 망하고 당나라가 섰다. 영양왕이 죽고 이복동생 건무(영류왕)가 왕위에 올랐다.',
+ 624:'당 고조가 도사를 보내 노자를 강론하게 했다. 영류왕은 백성 수천 명과 함께 들었다.',
+ 629:'신라 김유신이 고구려의 낭비성을 쳐서 빼앗았다.',
+ 634:'631년 당이 고구려의 경관을 허문 뒤 시작된 천리장성 공사에 백성들이 끌려갔다.',
+ 641:'당의 직방낭중 진대덕이 사신으로 와서 고구려의 산천과 성을 몰래 살피고 돌아갔다.',
+ 642:'백제 의자왕이 신라 서쪽 40여 성을 빼앗았다. 대야성이 떨어지고 김춘추의 딸이 죽었다.',
+ 644:'당 태종이 고구려 원정을 선포했다. 배 400척을 만들어 군량을 실었다.',
+ 645:'당 태종이 안시성에서 물러났다. 돌아가는 길에 요택의 진흙에서 많은 군사와 말을 잃었다.',
+ 650:'승려 보덕이 나라가 도교만 받든다며 백제 완산주로 떠났다.',
+ 655:'당이 정명진과 소정방을 보내 고구려를 쳤다. 고구려는 귀단수에서 싸웠다.',
+ 660:'백제가 멸망했다. 의자왕은 당으로 끌려갔다.',
+ 662:'당 고종이 원정을 멈추었다. 평양은 다시 겨울을 넘겼다.'
+};
+
+/* ===== 장소 사건 ===== */
+const EV=[
+ {p:'temple',t:'경당의 활쏘기',l:[['','경당의 활터. 귀족집 아이들이 과녁을 비웃으며 화살을 날렸다.'],['','"연씨 집 놈은 도끼나 던지지 활은 왜 잡나."']],c:[{t:'말없이 열 발을 모두 과녁에 꽂는다',e:{mu:4,mang:3,che:-6}},{t:'화살 대신 바람의 방향을 적는다',e:{hak:5}}]},
+ {p:'temple',t:'을지문덕의 병법',y:[612,629],l:[['','늙은 장수가 경당에 들렀다. 살수의 을지문덕이었다.'],['을지문덕','적이 많으면 싸우지 마라. 지치게 하라. 지친 적은 스스로 무너진다.'],['F','을지문덕은 우중문에게 시를 보내 "공은 이미 높으니 만족을 알고 그치라"고 했다고 삼국사기는 전한다.']],c:[{t:'"지치게 하는 법을 가르쳐 주십시오"',e:{hak:6}},{t:'"지치기 전에 베면 안 됩니까"',e:{mu:3,gyo:2}}]},
+ {p:'temple',t:'수서를 읽다',l:[['','당에서 흘러든 책 한 권. 수나라가 고구려를 친 일을 적은 글이었다.'],['','글 속의 고구려는 늘 "오만한 동쪽 오랑캐"였다.']],c:[{t:'끝까지 읽고 저들의 셈법을 외운다',e:{hak:5,che:-4}},{t:'책을 불에 던진다',e:{gyo:3,mang:2}}]},
+ {p:'hwarang',t:'눈을 가린 수련',l:[['백노','오늘은 눈을 가려라. 나와 같은 세상에서 싸워 봐라.']],c:[{t:'밤새 눈을 가린 채 칼을 휘두른다',e:{mu:6,che:-10}},{t:'소리 대신 바람을 읽는다',e:{hak:3,mu:3}}]},
+ {p:'hwarang',t:'다섯 번째 칼',l:[['','백노가 작은 칼 하나를 내밀었다. 손바닥보다 짧았다.'],['백노','넷은 적을 위한 칼이다. 이 다섯째는 너를 위한 칼이다. 잡히면 스스로 끝낼 칼이다.']],c:[{t:'받아서 가장 깊은 곳에 찬다',e:{mu:3,gyo:3}},{t:'"저는 잡히지 않습니다"',e:{mu:5,mang:-2}}]},
+ {p:'hwarang',t:'백노의 과거',l:[['백노','살수에서 나는 수나라 놈들 편이었다. 고구려에 끌려온 수나라 포로였지.'],['*','처음 듣는 이야기였다.'],['백노','강을 건너다 눈을 잃었다. 너희 쪽 화살이었다. 그래도 이 땅이 날 살렸다.']],c:[{t:'"상관없습니다. 스승님은 스승님입니다"',e:{mang:5}},{t:'"왜 이제야 말씀하십니까"',e:{hak:3,gyo:2}}]},
+ {p:'envoy',t:'귀족들의 연회',l:[['','고씨 집안의 연회. 술잔이 돌 때마다 당나라 비단 이야기가 나왔다.'],['고환','연씨 집 맏아들은 비단보다 쇠를 좋아한다지.']],c:[{t:'웃으며 술을 받는다',e:{gyo:4,che:-4}},{t:'"쇠가 없으면 비단도 남의 것이오"',e:{mang:3,gyo:2}}]},
+ {p:'envoy',t:'장성의 백성',y:[631,665],l:[['','저잣거리. 장성에서 도망친 사내가 붙잡혀 매를 맞고 있었다.'],['','"아들 둘을 장성에 묻었소. 셋째까지 데려가면 집안이 끊기오."']],c:[{t:'사내를 풀어 주고 내 이름으로 책임진다',e:{mang:6,gyo:-2}},{t:'법대로 하라고 하고 지나간다',e:{gyo:4,mang:-3}}]},
+ {p:'envoy',t:'당나라 상인',l:[['','당나라 비단 상인이 은밀히 말을 걸었다.'],['','"요동의 성 이름 몇 개만 알려 주시면 금 열 근을 드리지요."']],c:[{t:'그 자리에서 붙잡아 관아에 넘긴다',e:{gyo:3,mang:4}},{t:'거짓 성 이름을 알려 주고 뒤를 밟는다',e:{hak:5,che:-4}}]},
+ {p:'envoy',t:'말에 오르는 법',y:[642,665],l:[['','막리지가 말에 오를 때. 장수 하나가 무릎을 꿇고 등을 내밀었다.'],['F','연개소문은 말을 타고 내릴 때 귀족이나 장수를 땅에 엎드리게 하여 발판으로 삼았다고 삼국사기는 적었다.']],c:[{t:'그 등을 밟고 오른다',e:{gyo:6,mang:-4}},{t:'"일어나라. 내 말은 내가 탄다"',e:{mang:5,gyo:-2}}]},
+ {p:'rest',t:'서화의 바느질',l:[['','서화가 해진 칼집을 꿰매고 있었다.'],['서화','칼은 다섯인데 칼집 꿰매는 손은 하나예요.']],c:[{t:'곁에 앉아 칼을 닦는다',e:{che:4,wife:1}},{t:'"사람을 하나 들이겠소"',e:{gyo:2}}]},
+ {p:'rest',t:'아들들의 씨름',y:[645,665],l:[['','마당에서 남생과 남건이 씨름을 했다. 남산이 울며 둘 사이를 오갔다.'],['','형이 이겼다. 동생이 다시 덤볐다. 또 졌다. 또 덤볐다.']],c:[{t:'둘을 함께 불러 술을 따라 준다',e:{mang:4,sons:1}},{t:'진 동생에게만 칼 한 자루를 준다',e:{gyo:3,split:1}}]},
+ {p:'any',t:'영류왕의 부름',y:[641],l:[['영류왕','서부대인. 요즘 군사들이 그대 집 앞에 모인다지.'],['*','왕의 눈이 웃지 않았다.']],c:[{t:'"장성에 보낼 일꾼들입니다"',e:{hak:3,gyo:2}},{t:'"전하를 지킬 군사들입니다"',e:{gyo:4,mang:-2}}]}
+];
+
+/* ===== 생사의 고비 ===== */
+const CRISES=[
+ {id:'poison',t:'독이 든 술',bg:'court',l:[['','귀족 연회. 고씨 집 하인이 내 잔에만 술을 따랐다.'],['고환','마시게. 오늘은 화해의 자리 아닌가.'],['*','잔 바닥에 흰 가루가 가라앉아 있었다. 마시면 죽고, 거절하면 귀족의 술을 거부한 무례가 된다.']],
+  c:[{t:'건배를 청하며 고환의 잔과 바꾼다',st:'gyo'},{t:'취한 척 상을 엎는다',st:'mu'}],
+  ok:[['고환','……재미없는 사람이군.'],['*','그는 바뀐 잔을 끝내 들지 않았다.']],
+  ng:[['','술이 목을 넘어갔다. 사흘 밤낮 피를 토했다.'],['*','백노가 우물물을 퍼부어 겨우 살렸다. 다음은 없다.']]},
+ {id:'arrow',t:'사냥터의 화살',bg:'battlefield',l:[['','사냥터. 사슴을 쫓던 중 등 뒤에서 시위 소리가 났다.'],['*','사슴을 향한 화살이 아니었다.']],
+  c:[{t:'말 옆구리에 몸을 붙여 숨는다',st:'che'},{t:'돌아서서 칼로 화살을 쳐낸다',st:'mu'}],
+  ok:[['','화살은 투구를 스쳤다. 쏜 자는 숲으로 사라졌다.'],['*','화살 깃이 고씨 집 것이었다. 또 증거는 없다.']],
+  ng:[['','화살이 등에 박혔다. 말에서 떨어졌다.'],['*','한 달을 엎드려 지냈다.']]},
+ {id:'letter',t:'당과 내통했다는 투서',bg:'court',l:[['','조정에 투서가 들어왔다. "연씨 집안이 당나라 상인과 내통한다."'],['고환','상인 집에서 연씨 집 패가 나왔다 하오.'],['*','내 패를 훔쳐 놓은 것이다. 증명하지 못하면 집안이 끝난다.']],
+  c:[{t:'상인을 찾아내 누가 패를 줬는지 실토시킨다',st:'hak'},{t:'동부 귀족들의 보증을 모은다',st:'mang'}],
+  ok:[['','상인은 고씨 집 하인의 이름을 댔다. 고환은 그 하인을 직접 베었다.'],['*','꼬리를 자르고 몸통은 살았다. 이번에도.']],
+  ng:[['','곤장 쉰 대. 관직 하나를 빼앗겼다.'],['*','등의 살이 터졌다. 일어나기까지 석 달이 걸렸다.']]},
+ {id:'horse',t:'끊어진 안장끈',bg:'battlefield',l:[['','언덕을 내달리던 말이 미쳐 날뛰었다.'],['*','안장끈이 칼로 반쯤 베어져 있었다. 앞은 낭떠러지였다.']],
+  c:[{t:'갈기를 잡고 말을 꺾는다',st:'mu'},{t:'뛰어내리며 몸을 만다',st:'che'}],
+  ok:[['','말은 벼랑 끝에서 멈췄다.'],['*','베어진 끈은 감쪽같이 사라졌다.']],
+  ng:[['','바위에 부딪혔다. 갈비뼈가 부러졌다.'],['*','두 달을 누워 있었다.']]},
+ {id:'wife',t:'서화를 노리다',bg:'pyongyang',y:634,l:[['','서화가 절에 다녀오는 길. 가마꾼이 바뀌어 있었다.'],['','전령이 달려왔다. "마님의 가마가 산길로 들어갔습니다!"']],
+  c:[{t:'혼자 말을 달려 산길로 간다',st:'mu'},{t:'군사를 풀어 모든 길목을 막는다',st:'hak'}],
+  ok:[['서화','늦었어요. 가마꾼 둘은 제가 처리했어요.'],['*','아내의 소매에 피가 묻어 있었다. 웃음이 나왔다. 처음으로.']],
+  ng:[['','서화는 돌아왔다. 대신 그 길에서 나를 기다리던 칼에 다리를 베였다.'],['*','아내를 미끼로 나를 노린 것이다.']]},
+ {id:'coup',t:'귀족들의 역모',bg:'court',y:643,l:[['','막리지가 된 이듬해. 옛 귀족 몇이 밤에 모였다는 보고가 들어왔다.'],['','"막리지가 사냥 나가는 날, 궁에서 일을 벌인다고 합니다."']],
+  c:[{t:'사냥을 나가는 척하고 돌아와 덮친다',st:'hak'},{t:'그들을 하나씩 불러 술을 먹이며 회유한다',st:'gyo'}],
+  ok:[['','덫을 놓은 자들이 덫에 걸렸다.'],['*','그들의 집안은 모두 장성으로 보냈다. 내가 갔던 그 길로.']],
+  ng:[['','궁문에서 칼이 날아왔다. 겨우 피했지만 호위 넷이 죽었다.'],['*','그날 이후 잠을 잘 때도 칼 하나를 쥐었다.']]},
+ {id:'son',t:'아들의 사냥',bg:'battlefield',y:655,l:[['','남건이 사냥을 청했다. 단둘이.'],['*','숲 깊은 곳. 남건의 활이 사슴이 아니라 내 쪽을 향해 있었다. 아니, 내 등 뒤를 향해 있었다.']],
+  c:[{t:'그대로 서서 아들을 믿는다',st:'mang'},{t:'몸을 날려 피한다',st:'che'}],
+  ok:[['','화살이 내 등 뒤의 멧돼지를 꿰뚫었다.'],['남건','……아버님은 왜 피하지 않으셨습니까.'],['*','"네가 내 아들이니까."']],
+  ng:[['','몸을 날리다 바위에 머리를 부딪혔다. 화살은 등 뒤의 멧돼지를 맞혔다.'],['남건','……아버님은 저를 의심하셨군요.'],['*','그 눈빛은 오래 지워지지 않았다.']]},
+ {id:'cold',t:'겨울의 기침',bg:'pyongyang',y:660,l:[['','밤새 기침이 멈추지 않았다. 손수건에 피가 묻었다.'],['*','아무도 알면 안 된다. 막리지가 아프다는 소문이 나면 그날로 나라가 흔들린다.']],
+  c:[{t:'아침 조회에 갑옷을 입고 나간다',st:'che'},{t:'서화에게만 알리고 의원을 몰래 부른다',st:'mang'}],
+  ok:[['','아무도 눈치채지 못했다.'],['*','그러나 갑옷이 해마다 무거워진다.']],
+  ng:[['','조회 도중 피를 토했다. 소문은 그날 저녁 평양 전체에 퍼졌다.'],['*','아들들의 눈빛이 달라졌다.']]}
+];
+
+/* ===== 기이한 일 ===== */
+const ODD=[
+ {id:'water',t:'물속에서 태어난 아이',bg:'pyongyang',y:[612,629],l:[['','큰물이 진 날. 마을 노파가 아이들에게 이야기를 했다.'],['','"연씨 집 맏아들은 물속에서 태어났단다. 산모가 강에 빠졌는데 아이만 울면서 떠올랐지."'],['F','연개소문이 스스로 물속에서 태어났다고 말해 사람들을 현혹했다는 전승이 있다.']],
+  c:[{t:'그 이야기를 그대로 퍼뜨린다',e:{gyo:5}},{t:'"나는 어머니 배에서 났소"라고 웃는다',e:{mang:4}}]},
+ {id:'eulji',t:'꿈속의 을지문덕',bg:'battlefield',y:[641,645],l:[['','꿈이었다. 붉은 강가에 을지문덕이 서 있었다.'],['을지문덕','공이 높으면 그칠 줄 알아야 한다. 나는 수나라 장수에게 그렇게 썼다. 그대에게도 같은 말을 하겠다.']],
+  c:[{t:'"저는 그칠 수 없습니다"',e:{mu:4,gyo:3}},{t:'"언제 그쳐야 합니까"',e:{hak:5,mang:2}}]},
+ {id:'taoist',t:'도사 숙달의 점',bg:'court',y:[643,650],l:[['','당에서 온 도사 숙달이 별자리를 보며 말했다.'],['F','643년 연개소문은 유교·불교·도교 셋이 솥발처럼 갖추어져야 한다며 당에 도교를 청했고, 당 태종은 도사 숙달 등 8명을 보냈다.'],['','"막리지의 별은 밝습니다. 다만 그 곁의 작은 별 셋이 서로 부딪치고 있습니다."']],
+  c:[{t:'"그 세 별을 붙들어 맬 방법은"',e:{sons:1,hak:3}},{t:'"헛소리. 당의 첩자로구나"',e:{gyo:4}}]},
+ {id:'sword',t:'스스로 우는 칼',bg:'pyongyang',l:[['','삼경. 벽에 건 다섯 자루 가운데 하나가 칼집 속에서 떨렸다.'],['','백노의 다섯째 칼이었다.']],
+  c:[{t:'칼을 뽑아 들고 밤새 앉아 있는다',e:{mu:5,che:-4}},{t:'칼을 천으로 감싸 상자에 넣는다',e:{mang:3}}]},
+ {id:'opera',t:'먼 훗날의 무대',bg:'changan',y:[645,665],l:[['','이상한 꿈이었다. 화려한 가면을 쓴 배우들이 북소리에 맞춰 춤추고 있었다.'],['','등에 칼 다섯 자루를 진 붉은 얼굴의 배우가 황제를 쫓았다. 흰 옷의 장수가 황제를 업고 달아났다.'],['F','중국 경극 「독목관」과 「어니하」에는 칼 다섯 자루를 등에 진 연개소문이 등장한다. 극 속에서 그는 설인귀에게 죽지만 역사와는 다르다.']],
+  c:[{t:'꿈속의 배우를 따라 칼을 휘두른다',e:{mu:4,legend:1}},{t:'"내가 죽는 이야기라니. 고약한 꿈이군"',e:{gyo:3}}]},
+ {id:'star',t:'떨어지는 별',bg:'pyongyang',y:[655,665],l:[['','평양 하늘로 큰 별이 떨어졌다. 일관들이 얼굴이 하얘졌다.'],['*','별이 떨어지면 큰사람이 죽는다고들 한다. 누가.']],
+  c:[{t:'"당의 황제다"라고 퍼뜨린다',e:{gyo:4,mang:2}},{t:'아무 말 없이 아들들의 얼굴을 살핀다',e:{hak:4,sons:1}}]}
+];
+
+/* ===== 운명의 선택 ===== */
+const FATE=[
+ {y:629,id:'kneel',t:'무릎',bg:'court',l:[['','회의장. 모든 눈이 나를 보았다. 고환이 웃고 있었다.'],['고환','자, 서부대인의 자리를 원하시오? 그렇다면 무엇을 내놓겠소.']],
+  c:[{t:'무릎을 꿇고 이마를 바닥에 댄다',d:'사료대로 · 굴욕을 삼킨다',e:{kneel:1,mang:5,gyo:-3},then:[['*','"소자의 부덕입니다. 자리를 잇게 해 주시되, 잘못이 있으면 언제든 물러나겠습니다."'],['F','삼국사기는 연개소문이 머리를 숙여 사죄하고 잘못이 있으면 물러나겠다고 하자 사람들이 불쌍히 여겨 자리를 잇게 했다고 적었다.'],['고환','허허. 이리가 꼬리를 내리는군.'],['*','이마가 차가운 바닥에 닿았다. 웃어라. 오늘 나를 밟은 그 발목, 반드시 잘라 주마.']]},
+     {t:'칼 다섯 자루를 풀어 아버지 관 위에 놓는다',d:'인망 45 이상이면 귀족들이 물러선다',req:{st:'mang',n:45},e:{proud:1,gyo:5},then:[['*','"이 칼로 나를 심판하시오. 내가 짐승이라면, 지금 여기서 내 목을 치시오."'],['','아무도 칼을 집지 못했다. 늙은 대가 하나가 먼저 고개를 끄덕였다.'],['고환','……좋소. 이번엔 그대가 이겼소. 그러나 칼을 내려놓은 이리가 언제까지 이리일지, 두고 보겠소.']],fail:[['*','"이 칼로 나를 심판하시오."'],['고환','기다리던 말이오.'],['','고환의 무사가 관 위의 칼을 집었다. 아무도 말리지 않았다. 나를 위해 나서 줄 사람이 없었다.']],failEnd:'heir'},
+     {t:'칼을 뽑는다',d:'모두 베어 버린다',e:{},then:[['','첫 번째 칼을 뽑는 순간, 회의장의 모든 문이 열리고 창끝들이 들어왔다.'],['고환','보시오, 대인들. 짐승이 이빨을 드러냈소.']],end:'beast'}]},
+ {y:641,yr:'642년',id:'decide',t:'장성의 밤',bg:'battlefield',l:[['','장성 축조장의 막사. 부하들이 모닥불 앞에 모였다.'],['','"대인. 평양에서 전갈입니다. 왕과 대신들이 대인을 죽일 날을 정했다고 합니다."'],['서화','(편지) 집 앞에 왕의 군사들이 섰어요. 남생은 아홉 살인데도 울지 않아요. 돌아오지 마세요. 아니, 돌아오세요. 어느 쪽이든 살아서.'],['*','처자식이 볼모로 잡혔다. 시간이 없다.']],
+  c:[{t:'"평양으로 간다. 열병식을 준비하라"',d:'정변 · 642년 10월',e:{coup:1},then:null},
+     {t:'"왕명이다. 나는 장성에서 죽는다"',d:'정변을 일으키지 않는다',e:{},then:[['','나는 장성에 남았다. 돌을 나르고, 백성과 함께 얼어붙은 흙을 팠다.'],['','그해 겨울, 평양에서 전갈이 왔다. 서화와 아이들이 역적의 가족으로 노비가 되어 북쪽 성으로 끌려갔다고.'],['','자객은 오지 않았다. 대신 645년 봄, 당나라 군사가 장성 너머에 나타났다.']],end:'wall'}]},
+ {y:642,id:'chunchu',t:'신라에서 온 사신',bg:'pyongyang',l:[['','642년 겨울. 정변의 피가 마르기도 전에, 신라의 김춘추가 평양에 왔다.'],['김춘추','백제가 대야성을 빼앗고 내 딸을 죽였소. 군사를 빌려 주시오.'],['*','"그대 나라가 빼앗아 간 마목현과 죽령 이북 땅을 먼저 돌려주시오."'],['김춘추','신하 된 몸으로 나라 땅을 마음대로 줄 수는 없소.']],
+  c:[{t:'"그렇다면 돌려줄 때까지 머무르시오" — 가둔다',d:'사료대로',e:{gyo:3},then:[['','별관의 문이 바깥에서 잠겼다.'],['선도해','막리지. 저자는 토끼입니다. 간을 두고 왔다고 할 것입니다.'],['*','"알고 있소. 그래도 가둬야 하오. 신라 왕이 무엇까지 내놓는지 보려면."'],['F','김춘추는 선도해에게 토끼와 거북이 이야기를 듣고 땅을 돌려주겠다는 글을 올려 풀려났다. 김유신의 결사대 1만이 국경으로 온다는 소식도 있었다.'],['*','토끼는 달아났다. 그리고 6년 뒤 당으로 가서 황제와 손을 잡았다.']]},
+     {t:'목을 벤다',d:'신라와 영원히 원수가 된다 · 권세 +6',e:{gyo:6,mang:-4,killcc:1},then:[['','김춘추의 목이 평양 성문에 걸렸다.'],['','신라는 통곡했다. 그리고 김유신이 칼을 갈기 시작했다.'],['*','토끼는 죽었다. 그러나 거북이 바다를 건너 당으로 갈 것이다. 누가 되든.']]},
+     {t:'김유신의 결사대가 물러난 뒤에야 풀어 준다',d:'병법 50 이상 · 김춘추의 수를 읽는다',req:{st:'hak',n:50},e:{hak:3,gyo:3,cc:1},then:[['','국경에 김유신의 결사대 1만이 섰다는 급보가 왔다. 귀족들이 김춘추를 당장 풀어 주자고 했다.'],['*','"아니. 김유신이 먼저 물러나야 한다. 칼을 겨눈 채 풀어 주면 고구려가 겁먹고 풀어 준 것이 된다."'],['','사흘 동안 국경과 평양 사이로 전령이 오갔다. 나흘째, 결사대가 물러났다.'],['*','"이제 가시오. 그대가 써 준 글은 내가 간직하겠소. 죽령 이북을 돌려주겠다는 그 글."'],['김춘추','……막리지는 토끼의 간이 거짓인 줄 알면서도 받아 두는군.'],['*','"거짓 약조도 약조요. 언젠가 신라가 그 글을 부정하는 날, 그것이 고구려의 명분이 되오."']],fail:[['*','"김유신이 먼저 물러나야 한다."'],['','그러나 결사대는 물러나지 않고 국경의 성 하나를 쳤다. 성은 하루 만에 떨어졌고, 성주의 목이 신라 진영 깃대에 걸렸다. 귀족들이 들고일어났다.'],['','결국 김춘추를 먼저 풀어 주었다. 그가 떠나며 웃었다. 칼이 겨눠지자 풀어 준 것이 되었다.']]}]},
+ {y:645,id:'jupil',pre:1,t:'출진',bg:'battlefield',l:[['','645년 6월. 고연수의 15만이 무너지고 있다는 급보가 왔다.'],['서화','당신은 막리지예요. 평양을 비우면 안 돼요. 전하께서도, 대신들도 당신이 없는 평양을 기다리는 자들이 있어요.'],['*','저 15만이 무너지면 평양도 무너진다.']],
+  c:[{t:'직접 말을 달린다',d:'무예 60 이상이면 살아 돌아온다',req:{st:'mu',n:60},e:{front:1,mang:5},then:[['','기병 3천만 이끌고 밤길을 달렸다.']],fail:[['','기병 3천만 이끌고 밤길을 달렸다. 주필산의 골짜기는 당 태종이 쳐 놓은 그물이었다.']],failEnd:'jupil'},
+     {t:'평양을 지키며 안시성에 군량을 보낸다',d:'사료에 가까운 길 · 병법 +5',e:{hak:5},then:[['','평양의 군사 절반을 남겨 두고, 군량과 결사대를 안시성 쪽으로 보냈다.'],['F','고연수와 고혜진은 주필산에서 당 태종의 유인에 걸려 크게 지고 3만 6천여 명과 함께 항복했다.'],['*','몸은 평양에 있다. 칼은 안시성에 있다. 이제 그 성 하나뿐이다.']]}]},
+ {y:650,id:'bodeok',t:'떠나는 승려',bg:'pyongyang',l:[['','반룡사의 승려 보덕이 막리지부에 왔다. 그 뒤로 승려 수십이 마당에 엎드려 있었다.'],['','"도사들이 절을 빼앗고 승려들을 장성 부역장으로 내몹니다. 부처가 떠난 땅을 칼로 지킬 수 있습니까. 소승은 백제로 가겠습니다."'],['*','"스님이 지금 백제로 가시면, 고구려가 안에서부터 썩는다고 의자왕에게 알리는 꼴이오."'],['','"그 입을 막으려면 소승을 베셔야겠지요. 베십시오. 승려 하나를 베면 평양의 절 천 곳이 등을 돌릴 것입니다."'],['','마당의 승려들이 고개를 들었다. 칼을 찬 군사들이 내 눈치를 보았다.']],
+  c:[{t:'"가시오. 나라는 칼이 지키오"',d:'권세 +4 · 인망 -4',e:{gyo:4,mang:-4},then:[['','보덕은 그해 백제 완산주로 떠났다. 그를 따라 승려와 백성 수백이 남쪽으로 갔다.'],['F','650년 보덕은 나라가 도교만 받들고 불법을 믿지 않는다며 백제 완산주 고대산으로 옮겨 갔다고 삼국사기와 삼국유사는 전한다.'],['*','열 해 뒤 그 백제가 무너졌다. 보덕은 다시 어디로 갔을까.']]},
+     {t:'도사들을 절에서 내보내고 승려들을 부역에서 뺀다',d:'인망 +6 · 권세 -3',e:{mang:6,gyo:-3},then:[['','도사들이 당나라 말로 항의했다. 그해 여름, 쫓겨난 도사 하나가 요동의 성 지도를 품고 당으로 넘어갔다는 보고가 들어왔다.'],['*','당과 맞서려고 들인 도교였다. 그 도사들이 이제 당의 눈과 귀가 되었다.'],['','보덕은 한 해를 더 머물렀다. 그러나 결국 떠났다. "막리지의 뜻은 고맙습니다. 그러나 이 나라의 기울기는 한 사람이 바로잡을 수 없습니다."']]},
+     {t:'보덕을 옥에 가둔다',d:'권세 +6 · 인망 -6',e:{gyo:6,mang:-6},then:[['','보덕은 옥에 갇혔다. 사흘 뒤 옥문이 열려 있었다. 간수는 아무것도 보지 못했다고 했다.'],['F','650년 보덕은 백제 완산주 고대산으로 옮겨 갔다.'],['*','내 옥문을 연 자가 평양 안에 있다. 칼로 지키는 나라의 문이 안에서 열렸다.']]}]},
+ {y:660,id:'heir',t:'후계',bg:'court',l:[['','고환이 죽은 뒤. 세 아들을 한자리에 불렀다.'],['*','늙었다. 누구에게 무엇을 남길지 정해야 한다.']],
+  c:[{t:'맏아들 남생에게 모든 것을 맡긴다',d:'장자 승계 · 사료대로',e:{heirN:1,gyo:3},then:[['남생','명심하겠습니다.'],['','남건과 남산은 고개를 숙였다. 그러나 남건의 손이 칼자루를 쥐었다가 놓는 것을 나는 보았다.']]},
+     {t:'셋에게 군사·정사·외교를 나누어 맡긴다',d:'인망 60 이상이어야 받아들인다',req:{st:'mang',n:60},e:{share:1,sons:2},then:[['*','"남생은 조정을, 남건은 군사를, 남산은 사신을 맡아라. 어느 하나라도 빠지면 나라가 넘어진다."'],['남건','……형님 밑이 아니라 형님 곁이라는 말씀입니까.'],['*','"그렇다. 셋이 솥발이다."']],fail:[['*','"셋이 나누어 맡아라."'],['남생','아버님, 나라에 머리가 셋일 수는 없습니다.'],['','세 아들이 처음으로 한목소리로 반대했다. 결국 남생이 모든 것을 이었다.']]},
+     {t:'능력을 보겠다며 서로 경쟁시킨다',d:'권세 +5 · 다툼이 커진다',e:{gyo:5,split:2},then:[['*','"사수의 공을 세우는 자에게 막리지 자리를 물리겠다."'],['','세 아들이 서로를 보았다. 그날부터 형제는 서로에게 등을 보이지 않았다. 나처럼.']]}]},
+ {y:665,id:'will',t:'유언',bg:'court',l:[['','665년 겨울. 다시 그 침전. 벽에 칼 다섯 자루.'],['','문 밖의 목소리가 그쳤다. 세 아들이 들어와 무릎을 꿇었다. 마당에는 남건의 군사들이 칼을 찬 채 서 있었다. 남생의 군사들은 대문 밖에 있었다.'],['*','쉰세 해 전 그 곡간 뒤에서 시작된 칼이, 여기서 끝난다.'],['*','마지막 말을 해야 한다.']],
+  c:[{t:'"너희는 물과 고기다. 벼슬을 다투지 마라"',d:'사료에 남은 유언',e:{willWater:1},then:[['F','일본서기는 연개소문이 죽으며 아들들에게 "물과 고기처럼 화합하고 벼슬을 다투지 마라. 그렇지 않으면 반드시 이웃 나라의 웃음거리가 된다"고 했다고 적었다.']]},
+     {t:'다섯 자루를 풀어 세 아들에게 나누어 준다',d:'칼로 맺은 약속',e:{willSword:1},then:[['*','"남생에게 둘, 남건에게 둘, 남산에게 하나. 다섯 자루는 한 사람 것이 아니다. 하나라도 빠지면 등이 빈다."'],['','남산이 가장 작은 칼, 백노의 다섯째 칼을 받았다. 남산이 울었다.']]},
+     {t:'"……"',d:'아무 말도 남기지 않는다',e:{willNone:1},then:[['','입을 열었으나 아무 말도 나오지 않았다. 손가락이 벽의 칼을 가리켰다.'],['','세 아들은 그 손가락이 누구를 가리키는지 끝내 알지 못했다.']]}]}
+];
+
+/* ===== 엔딩 ===== */
+const ENDS=[
+ {id:'water',t:'물과 고기',g:'S',d:'세 아들은 아버지의 유언을 지켰다. 남생이 조정을, 남건이 군사를, 남산이 사신을 맡아 666년의 위기를 넘겼다. 당은 고구려 안의 틈을 끝내 찾지 못했다. 668년 가을, 이세적의 대군은 굳게 닫힌 평양성 앞에서 석 달을 버티지 못하고 겨울 추위 속에 물러났다. 기록과 다른 고구려. 평양의 성문은 그 뒤로도 오래 열리지 않았다.'},
+ {id:'legend',t:'다섯 자루의 전설',g:'S',d:'주필산에서 설인귀를 물리치고, 사수에서 방효태를 꺾은 칼. 당나라 사람들은 그를 두려워한 나머지 무대 위에서라도 그를 죽였다. 천 년 뒤에도 경극 무대에는 칼 다섯 자루를 진 붉은 얼굴이 나온다.'},
+ {id:'history',t:'막리지의 겨울',g:'A',d:'연개소문은 665년에 죽었다. 당 태종도, 고종도 그가 살아 있는 동안 평양을 넘지 못했다. 666년, 남생은 동생들에게 쫓겨 당에 투항했다. 그해 12월 아우 연정토는 남쪽 12성을 들고 신라로 갔다. 668년 9월 평양성이 무너졌다. 남생은 당군의 앞잡이로 그 성문 앞에 서 있었다.'},
+ {id:'blade',t:'칼의 나라',g:'B',d:'두려움으로 나라를 지킨 막리지. 그가 사는 동안 아무도 고개를 들지 못했다. 그가 죽은 날, 모두가 동시에 고개를 들었다. 다섯 자루의 칼은 아들들이 하나씩 나누어 가졌고, 그 칼끝은 서로를 향했다. 평양성이 무너진 것은 그로부터 세 해 뒤였다.'},
+ {id:'wall',t:'장성의 호랑이',g:'C',d:'정변을 일으키지 않은 연개소문은 천리장성에서 늙었다. 645년 당 태종이 요하를 건넜을 때 그는 장성의 한 성에서 마지막 화살까지 쏘았다. 기록은 그의 이름을 남기지 않았다. 다만 그 성 사람들은 오래도록, 칼 다섯 자루를 찬 늙은 감독관이 성벽 위에서 마지막까지 내려오지 않았다고 이야기했다. 북쪽으로 끌려간 그의 아내와 아들들은 끝내 그 소식을 듣지 못했다.'},
+ {id:'tyrant',t:'고립된 폭군',g:'敗',d:'공포만 남긴 막리지. 그가 죽던 밤, 침전 밖에는 아무도 없었다. 아들들은 각자의 군영에서 칼을 갈았고, 시신은 사흘 동안 아무도 거두지 않았다. 고구려는 그가 숨을 거두기도 전에 셋으로 쪼개졌다.'},
+ {id:'jupil',t:'주필산의 붉은 별',g:'死',d:'645년 6월. 15만을 구하러 달려간 막리지는 당 태종의 그물 속에서 쓰러졌다. 평양은 흔들렸지만, 그 소식을 들은 안시성은 오히려 문을 더 굳게 닫았다.'},
+ {id:'heir',t:'꺾인 이리',g:'敗',d:'아버지의 관 위에 놓은 칼은 고환의 무사가 거두어 갔다. 맏아들은 서부의 작은 성 하나로 쫓겨나 장성 돌을 날랐다. 642년 10월의 열병식은 열리지 않았고, 고구려는 당과의 화친 속에서 조용히 기울었다.'},
+ {id:'beast',t:'짐승의 최후',g:'敗',d:'상중의 회의장에서 칼을 뽑은 상주는 창끝 열두 개에 꿰였다. 쓰러지면서도 두 귀족의 목을 베었다. 귀족들은 말했다. "보라, 우리가 옳았다." 아버지의 관은 그날 밤 길가에 버려졌다.'},
+ {id:'dead',t:'칼 위에서 쓰러지다',g:'死',d:'칼로 산 사람은 칼로 죽었다. 뜻을 이루기 전이었다. 역사는 그의 자리를 다른 이름으로 채웠다.'}
+];
+
+/* ===== 시리즈 예고 ===== */
+const SERIES=[
+ {id:'cc',t:'대막리지 · 다섯 자루의 칼',d:'612~665년. 결투 13개 · 엔딩 10종',p:'',hero:'연개소문',main:1},
+ {id:'srb',t:'서라벌 막내아들 · 문무왕의 아우',d:'642~661년. 같은 시대를 신라 김춘추 집안의 서자로',p:'원스토어 판매 중',hero:'김춘추'},
+ {id:'ys',t:'안시성 편 · 88일',d:'645년. 이름 없는 성주와 성 사람들의 석 달',p:'출시 예정',hero:'고연수'},
+ {id:'ns',t:'남생 편 · 물과 고기',d:'665~679년. 아버지의 유언을 지키지 못한 맏아들',p:'출시 예정',hero:'남생'}
+];
+
+const SKIN=['#f1d3b8','#e6c09c','#d4a77c'];
+function face(id,mood){
+  const c=CH[id]||CH[ME],L=c.L,sk=SKIN[L.skin],hair='#1c1a19';
+  const brow=mood==='angry'?'M68 74 L88 80 M132 74 L112 80':mood==='shaken'?'M68 80 L88 74 M132 80 L112 74':'M68 77 Q78 72 88 77 M112 77 Q122 72 132 77';
+  const eyes=mood==='down'?'<path d="M72 90 q6 4 12 0 M116 90 q6 4 12 0" stroke="#1b1416" stroke-width="2.4" fill="none" stroke-linecap="round"/>':'<ellipse cx="78" cy="90" rx="4" ry="4.6" fill="#1b1416"/><ellipse cx="122" cy="90" rx="4" ry="4.6" fill="#1b1416"/>';
+  const mouth=mood==='angry'?'M88 130 Q100 124 112 130':mood==='shaken'?'M90 130 Q100 136 110 128':'M88 128 Q100 134 112 128';
+  const beard=L.beard===2?'<path d="M66 118 Q100 170 134 118 Q128 150 100 158 Q72 150 66 118Z" fill="'+hair+'" opacity=".9"/>':L.beard===1?'<path d="M86 136 Q100 150 114 136 Q108 146 100 147 Q92 146 86 136Z" fill="'+hair+'"/>':'';
+  const age=L.age===2?'<path d="M70 104 q8 3 14 0 M116 104 q8 3 14 0 M80 62 h40" stroke="rgba(80,50,30,.35)" stroke-width="1.5" fill="none"/>':L.age===1?'<path d="M84 64 h32" stroke="rgba(80,50,30,.25)" stroke-width="1.4"/>':'';
+  const hats={
+    top:'<path d="M58 70 Q60 36 100 34 Q140 36 142 70 Q120 54 100 56 Q80 54 58 70Z" fill="'+hair+'"/><ellipse cx="100" cy="30" rx="12" ry="11" fill="'+hair+'"/><rect x="92" y="38" width="16" height="4" rx="2" fill="#c9a227"/>',
+    gwan:'<path d="M58 70 Q60 40 100 38 Q140 40 142 70 Q120 56 100 58 Q80 56 58 70Z" fill="'+hair+'"/><path d="M70 44 L76 12 L124 12 L130 44 Z" fill="#232020"/><rect x="66" y="40" width="68" height="8" rx="3" fill="#2d2a29"/>',
+    helm:'<path d="M54 76 Q54 26 100 24 Q146 26 146 76 L138 78 Q134 46 100 44 Q66 46 62 78Z" fill="#5c5a55"/><path d="M100 6 L106 26 L94 26Z" fill="#b8322a"/><rect x="56" y="70" width="88" height="6" rx="3" fill="#7a776f"/>',
+    crown:'<path d="M58 72 Q60 42 100 40 Q140 42 142 72 Q120 58 100 60 Q80 58 58 72Z" fill="'+hair+'"/><path d="M64 46 L70 14 L84 34 L100 8 L116 34 L130 14 L136 46Z" fill="#c9a227"/><circle cx="100" cy="24" r="4" fill="#1f6f6b"/><circle cx="76" cy="36" r="3" fill="#1f6f6b"/><circle cx="124" cy="36" r="3" fill="#1f6f6b"/>',
+    queen:'<path d="M54 92 Q52 36 100 34 Q148 36 146 92 Q140 62 100 60 Q60 62 54 92Z" fill="'+hair+'"/><path d="M62 42 L68 6 L80 30 L92 4 L100 28 L108 4 L120 30 L132 6 L138 42Z" fill="#c9a227"/><path d="M66 44 h68" stroke="#c9a227" stroke-width="6"/><circle cx="72" cy="56" r="4" fill="#1f6f6b"/><circle cx="128" cy="56" r="4" fill="#1f6f6b"/><path d="M70 48 v24 M130 48 v24" stroke="#c9a227" stroke-width="2"/>',
+    bun:'<path d="M56 86 Q54 34 100 32 Q146 34 144 86 Q138 58 100 56 Q62 58 56 86Z" fill="'+hair+'"/><ellipse cx="100" cy="30" rx="22" ry="14" fill="'+hair+'"/><path d="M78 30 h44" stroke="#c9a227" stroke-width="3"/>'
+  };
+  return '<svg viewBox="0 0 200 200" width="100%" height="100%" role="img" aria-label="'+esc(c.h)+'">'+
+  '<path d="M30 200 Q36 158 100 150 Q164 158 170 200Z" fill="'+L.robe+'"/><path d="M86 150 L100 182 L114 150" fill="none" stroke="#f3efe4" stroke-width="5"/>'+
+  '<rect x="88" y="128" width="24" height="26" fill="'+sk+'"/><ellipse cx="100" cy="94" rx="40" ry="48" fill="'+sk+'"/>'+age+
+  '<path d="'+brow+'" stroke="'+hair+'" stroke-width="4" stroke-linecap="round" fill="none"/>'+eyes+
+  '<path d="M100 96 L96 114 L104 114" fill="none" stroke="rgba(90,55,35,.45)" stroke-width="2" stroke-linecap="round"/>'+
+  '<path d="'+mouth+'" fill="none" stroke="#7a3b30" stroke-width="3" stroke-linecap="round"/>'+beard+(hats[L.hat]||'')+'</svg>';
+}
+const nm=k=>k==='*'?ME:(CH[k]?CH[k].h:k);
+const SLUG={'연태조':'taejo','백노':'baekno','고환':'gohwan','서화':'seohwa','수교위':'suofficer','자객':'assassin','흑의무사':'blackguard','근위대장':'guardcap','을지문덕':'eulji','영양왕':'yeongyang','영류왕':'yeongnyu','보장왕':'bojang','김춘추':'chunchu','선도해':'seondohae','상리현장':'sangri','당태종':'taizong','설인귀':'xuerengui','고연수':'goyeonsu','부복애':'fubokae','신라성주':'sillalord','방효태':'panghyotae','남생':'namsaeng','남건':'namgeon','남산':'namsan','연정토':'jeongto'};
+const HAVE=new Set(['title','yeon','yeon_child','yeon_young','yeon_old','taejo','baekno','gohwan','seohwa','suofficer','assassin','blackguard','guardcap','eulji','yeongyang','yeongnyu','sangri','xuerengui','goyeonsu','fubokae','sillalord','panghyotae','namsaeng','namgeon','namsan','jeongto','taizong','bojang','chunchu','seondohae','bg-battlefield','bg-court','bg-pyongyang','bg-changan']); /* 그림 파일이 img/ 에 들어오면 이름을 여기에 추가 */
+const meSlug=()=>!S||S.y<618?'yeon_child':S.y<641?'yeon_young':S.y<660?'yeon':'yeon_old';
+const meAge=()=>!S||S.y<618?0:S.y<660?1:2;
+const pic=(id,mood,cls)=>{const s=id===ME||id==='*'?meSlug():SLUG[id],has=s&&HAVE.has(s);if(id===ME&&CH[ME])CH[ME].L.age=meAge();return '<div class="pic '+(cls||'')+' m-'+(mood||'calm')+'">'+(has?'<img src="img/'+s+'.webp" alt="'+esc(nm(id))+'" decoding="sync">':face(id,mood))+'</div>'};
+const PRE=[];let preN=0;
+(function preload(){
+  const first=['title','yeon_child','taejo','bg-battlefield','baekno','bg-pyongyang','suofficer'];
+  const order=first.filter(n=>HAVE.has(n)).concat([...HAVE].filter(n=>!first.includes(n)));
+  let i=0;const next=()=>{if(i>=order.length)return;const im=new Image();im.src='img/'+order[i++]+'.webp';PRE.push(im);
+    (im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(()=>{preN++;const el=document.getElementById('preN');if(el)el.textContent=preN>=HAVE.size?'':'그림 불러오는 중 '+preN+' / '+HAVE.size;next()})};
+  for(let k=0;k<4;k++)next();
+})();
+const bgl=k=>'<div class="bgl"'+(HAVE.has('bg-'+k)?' style="background-image:url(img/bg-'+k+'.webp)"':'')+'></div>';
+const need=()=>Math.round(22+YRS.indexOf(S.y)*4.5);
+function crisis(done){
+  const pool=CRISES.filter(c=>!S.flags['cr_'+c.id]&&(!c.y||S.y>=c.y));
+  const c=pool.length?pool[R(0,pool.length-1)]:CRISES[R(0,CRISES.length-1)];
+  S.flags['cr_'+c.id]=1;const n=need();
+  novel(c.l,'<b>생사의 고비 · '+esc(c.t)+'</b>'+yLabel(S.y),ch=>{
+    const ok=S.st[ch.st]>=ch.n;
+    if(ok){S.plot=12;S.flags.nextHp=8;apply({mang:3,[ch.st]:3});S.log.push('고비 · '+esc(c.t)+' · <b>살아남았다</b>')}
+    else{S.plot=25;S.flags.nextHp=-12;S.life--;S.st.che=Math.max(10,S.st.che-30);S.log.push('고비 · '+esc(c.t)+' · 목숨 하나를 잃었다')}
+    save();
+    novel(ok?c.ok.concat([['F','이 일로 쥔 약점이 다음 칼의 힘이 된다. 다음 결투 기력 +8.']]):c.ng.concat([['F','몸이 성치 않다. 다음 결투 기력 -12.']]).concat(S.life>0?[['F','남은 목숨 '+S.life+'. 셋을 모두 잃으면 뜻을 이루기 전에 쓰러진다.']]:[]),'<b>'+(ok?'겨우 살아남다':'목숨을 잃을 뻔하다')+'</b>'+esc(c.t),()=>{S.life<=0?ending('dead'):done()},null,c.bg);
+  },c.c.map(x=>{const nn=n+(x.st==='che'?10:0);const sn=STAT.find(s=>s[0]===x.st)[1];return {t:x.t,st:x.st,n:nn,d:sn+' '+S.st[x.st]+' / 필요 '+nn+(S.st[x.st]>=nn?' · 해낼 수 있다':' · 위험하다')}}),c.bg);
+}
+
+function oddEvent(after){
+  const pool=ODD.filter(o=>!S.flags['odd_'+o.id]&&inY(o)&&(!o.need||o.need()));
+  if(!pool.length)return false;
+  const o=pool[R(0,pool.length-1)];S.flags['odd_'+o.id]=1;
+  novel(o.l,'<b>기이한 일 · '+o.t+'</b>'+yLabel(S.y),c=>{const t=apply(c.e);S.log.push('기이 · '+esc(o.t)+(t?' · <b>'+esc(t)+'</b>':''));after()},
+    o.c.map(c=>({t:c.t,d:c.d||Object.keys(c.e).filter(k=>STAT.some(s=>s[0]===k)).map(k=>STAT.find(s=>s[0]===k)[1]+(c.e[k]>0?' +':' ')+c.e[k]).join(', '),e:c.e})),o.bg);
+  return true;
+}
+
+function fate(f,next){
+  novel(f.l,'<b>운명의 선택 · '+f.t+'</b>'+(f.yr||f.y+'년'),c=>{
+    const o=f.c[c.i];
+    if(o.req&&S.st[o.req.st]<o.req.n){novel(o.fail,'<b>'+f.t+'</b>'+(f.yr||f.y+'년'),()=>ending(o.failEnd),null,f.bg);return}
+    apply(o.e);let then=o.then;
+    if(false){then=S.flags.trust?[['김춘추','……정문을 열어라.'],['','어머니는 본채 정문을 지나, 사랑채 따뜻한 방에서 눈을 감았다.'],['*','어머니가 넘지 못한 문턱을, 어머니와 함께 넘었다.']]:[['김춘추','별채의 일은 별채에서 끝내라.'],['','어머니는 그해 겨울, 별채에서 숨을 거두었다.'],['*','그날 나는 알았다. 아버지에게 나는 아직 쓸모일 뿐이다.']];if(S.flags.trust)S.flags.honored=1;else S.flags.bitter=1}
+    if(false){const ok=S.duels.d7&&S.duels.d7.win&&S.st.mang>=55;if(ok)S.flags.noble=1;else S.flags.wall=1;then=ok?[['김춘추','화백에서 네가 한 말을 대등들이 기억한다. 진골의 이름을 주마. 신라에 처음 있는 일이다.']]:[['김춘추','……골품은 왕도 함부로 바꾸지 못한다. 너는 아찬에서 멈출 것이다.'],['*','벽은 생각보다 높았다.']]}
+    if(o.end){S.flags['fate_'+f.id]=c.i;save();novel(o.then,'<b>'+f.t+'</b>'+(f.yr||f.y+'년'),()=>ending(o.end),null,'daewangam');return}
+    S.flags['fate_'+f.id]=c.i;S.log.push('운명 · '+esc(f.t)+' · <b>'+esc(o.t.replace(/"/g,'').slice(0,18))+'</b>');save();
+    then?novel(then,'<b>'+f.t+'</b>'+(f.yr||f.y+'년'),next,null,f.bg):next();
+  },f.c.map((o,i)=>({o,i})).filter(x=>!x.o.need||x.o.need()).map(({o,i})=>({t:o.t,d:o.d+(o.req?' · 지금 '+STAT.find(s=>s[0]===o.req.st)[1]+' '+S.st[o.req.st]:''),i})),f.bg);
+}
+
+
+/* ===== 상태 ===== */
+const KEY='yeon-sim-v1';
+const fresh=(loop,owned,ends)=>({y:612,s:0,st:{hak:6,mu:6,gyo:3,mang:6,che:80},flags:{},duels:{},log:[],life:3,plot:8,loop:loop||0,owned:!!owned,ends:ends||[],started:1});
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
+const OWN_KEY='yeon-owned';let OWNED=false;try{OWNED=localStorage.getItem(OWN_KEY)==='1'}catch(e){}
+if(S&&OWNED)S.owned=true;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+/* 이용 기록: 냥아치·서라벌과 같은 서버 함수 track, plat 으로 구분(yg_os 원스토어 앱 · yg_web 보통 브라우저). 기기마다 무작위 번호만, 개인 정보 없음 */
+const TRK=(()=>{const U='https://hulzkkirabsifarlxztl.supabase.co/rest/v1/rpc/track',K='sb_publishable_mjxBtCRFCrGAiIOcdr6Lng_ERNLjOz_';
+  const uid=()=>{const b=crypto.getRandomValues(new Uint8Array(16));b[6]=b[6]&15|64;b[8]=b[8]&63|128;const h=[...b].map(x=>x.toString(16).padStart(2,'0')).join('');return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20)};
+  let id;try{id=localStorage.getItem('yeon-iid');if(!id){id=uid();localStorage.setItem('yeon-iid',id)}}catch(e){id=uid()}
+  let maxY=0;try{maxY=+localStorage.getItem('yeon-maxy')||0}catch(e){}
+  const q=[];let plat='yg_web';
+  const flush=()=>{if(!q.length)return;fetch(U,{method:'POST',keepalive:true,headers:{apikey:K,Authorization:'Bearer '+K,'content-type':'application/json'},body:JSON.stringify({p_iid:id,p_ver:'yg-1.0.0',p_plat:plat,p_events:q.splice(0,30)})}).catch(()=>{})};
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});setInterval(flush,15000);
+  return {ev(n,p){q.push(p?{n,p}:{n});if(q.length>=10)flush()},set os(v){plat=v?'yg_os':'yg_web'},
+    year(y){if(y>maxY){maxY=y;try{localStorage.setItem('yeon-maxy',y)}catch(e){}this.ev('year',{y})}}};})();
+window.SRB_TRK=TRK;
+const cl=v=>Math.max(0,Math.min(100,Math.round(v)));
+function rank(){const sc=S.st.hak+S.st.mu+S.st.gyo+S.st.mang+Object.values(S.duels).filter(d=>d.win).length*8;let r=0;RANK_NEED.forEach((n,i)=>{if(sc>=n)r=i});return r}
+const rankName=()=>S.flags.coup&&S.y>=642?'막리지':RANK[rank()];
+const nextYear=()=>YRS[YRS.indexOf(S.y)+1];
+function nextDuel(){const ys=YRS.filter(y=>y>=S.y&&(DUELS[y]||[]).some(d=>!d.need||d.need()));return ys[0]}
+const yLabel=y=>y===641?'641년':y+'년';
+function topbar(){
+  if(!S||!S.started){$('yr').innerHTML='';return}
+  $('yr').innerHTML='<b>'+yLabel(S.y)+'</b> '+['봄','여름','가을','결전'][Math.min(3,S.s)]+' · '+rankName()+(S.loop?' · '+(S.loop+1)+'회차':'');
+}
+function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));stopTimer();topbar();$('tHome').style.display=id==='sTitle'?'none':'';$('yr').style.visibility=id==='sTitle'?'hidden':''}
+
+/* ===== 타이틀 ===== */
+function title(){
+  const has=S&&S.started&&(S.y>612||S.s>0);
+  $('sTitle').innerHTML='<div class="ttl2 stage"><div class="bgl" style="background-image:url(img/title.webp)"></div>'+
+  '<div class="tbtm"><h1>대막리지</h1><p class="tsub">다섯 자루의 칼</p><p class="lead">612년 살수의 소년에서 665년 평양의 노인까지, 칼로 산 연개소문의 일생</p>'+
+  '<button class="btn gold" id="'+(has?'bCont':'bNew')+'">'+(has?'이어하기 · '+yLabel(S.y):'칼을 잡는다')+'</button>'+
+  '<div class="tlinks">'+(has?'<button id="bNew">처음부터</button><span>·</span>':'')+'<button id="bDlc">같은 시대의 다른 이야기</button></div>'+
+  '<p class="note" id="preN">'+(preN>=HAVE.size?'':'그림 불러오는 중 '+preN+' / '+HAVE.size)+'</p>'+
+  '<p class="disc">역사 기록을 바탕으로 지어낸 인물과 장면이 섞여 있습니다 · <span id="verTap">v1.0.0</span></p></div></div>';
+  show('sTitle');
+}
+function dlc(){
+  $('sPay').innerHTML='<div class="dlcw"><div class="ros-h"><h2 style="margin:0;font-size:26px">같은 시대의 다른 이야기</h2></div>'+
+  '<div class="dlist">'+SERIES.filter(s=>!s.main).map(s=>'<div class="sc dlc">'+pic(s.hero,'calm','f')+'<span><b>'+s.t+'</b><span class="note">'+s.d+'</span></span><span class="p">'+s.p+'</span></div>').join('')+'</div>'+
+  '<p class="note">「서라벌 막내아들」은 원스토어에서 즐길 수 있습니다. 나머지는 준비 중입니다.</p>'+
+  '<button class="btn" id="bHome2">돌아가기</button></div>';
+  show('sPay');
+}
+
+/* ===== 소설 엔진 ===== */
+let NV=null;
+function novel(lines,head,done,ch,bg){
+  bg=bg||'seorabeol';
+  NV={lines,i:0,done,ch,typing:null,who:null,head};
+  $('sNov').innerHTML='<div class="stage bg-'+bg+'">'+bgl(bg)+'<div class="epc">'+head+'</div><div class="log" id="nl"></div><div class="chr gone" id="nf"></div>'+
+  '<div class="dlgw"><div id="nc"></div><div class="box" id="nb" role="button" tabindex="0" aria-label="다음 대사"><div class="nmtag"><span id="ns"></span><small id="nr"></small></div><div class="tx" id="nt"></div><div class="nx">눌러서 계속 ▸</div></div></div></div>';
+  show('sNov');step(true);try{$('nb').focus()}catch(e){}
+}
+function step(first){
+  if(!NV)return;
+  if(NV.typing){clearInterval(NV.typing);NV.typing=null;$('nt').textContent=NV.cur;return}
+  if(!first){const prev=NV.lines[NV.i-1];if(prev){const p=document.createElement('p');p.textContent=(prev[0]&&prev[0]!=='F'?nm(prev[0])+': ':prev[0]==='F'?'[實] ':'')+prev[1];$('nl').appendChild(p);while($('nl').children.length>5)$('nl').firstChild.remove()}}
+  if(NV.i>=NV.lines.length){
+    if(NV.ch){const ch=NV.ch,d=NV.done;$('nb').style.display='none';
+      const lastL=NV.lines[NV.lines.length-1]||['',''];
+      $('nc').innerHTML='<div class="popw"><div class="pop"><div class="ptab">'+((NV.head.match(/<b>(.*?)<\/b>/)||[,'선택'])[1]).replace('생사의 고비 · ','')+'</div><p>'+esc(lastL[1])+'</p><div class="chs">'+ch.map((a,i)=>'<button class="ch" data-c="'+i+'"><b>'+esc(a.t)+'</b>'+(a.d?'<span>'+esc(a.d)+'</span>':'')+'</button>').join('')+'</div></div></div>';
+      $('nc').onclick=e=>{const b=e.target.closest('.ch');if(!b)return;$('nc').onclick=null;NV=null;d&&d(ch[+b.dataset.c])};return}
+    const d=NV.done;NV=null;d&&d();return}
+  const [sp,tx]=NV.lines[NV.i++];
+  const box=$('nb');
+  box.className='box'+(sp===''?' nar':'')+(sp==='*'||sp==='강사'?' self':'')+(sp==='F'?' fact':'');
+  $('ns').textContent=sp===''?'':sp==='F'?'實 · 실제 기록':nm(sp);
+  if(sp!==''&&sp!=='F'){const w=sp==='*'?ME:sp;if(w!==NV.who){$('nf').innerHTML=pic(w,'calm');NV.who=w}$('nr').textContent=CH[w]?CH[w].r:''}else $('nr').textContent='';
+  $('nf').classList.toggle('gone',sp===''||sp==='F');
+  NV.cur=tx;let k=0;const el=$('nt');el.textContent='';
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){el.textContent=tx;return}
+  NV.typing=setInterval(()=>{k+=2;el.textContent=tx.slice(0,k);if(k>=tx.length){clearInterval(NV.typing);NV.typing=null}},20);
+}
+
+/* ===== 키우기 판 ===== */
+function apply(e){
+  const out=[];
+  Object.keys(e||{}).forEach(k=>{
+    if(['hak','mu','gyo','mang','che'].includes(k)){const v=Array.isArray(e[k])?R(e[k][0],e[k][1]):e[k];S.st[k]=Math.max(0,Math.min(100,S.st[k]+v));if(v)out.push(STAT.find(s=>s[0]===k)[1]+(v>0?' +':' ')+v)}
+    else S.flags[k]=typeof e[k]==='string'?e[k]:(S.flags[k]||0)+e[k];
+  });
+  return out.join(', ');
+}
+const PCOL={temple:'#4f7fb8',hwarang:'#b8513f',envoy:'#7d6fbf',rest:'#5f8f4c'};
+const pname=p=>S.flags.coup&&S.y>=642?PLACES2[p.id]:p.t;
+const hubBg=()=>S.y<618?'battlefield':S.y<642?'pyongyang':S.y>=660?'court':'pyongyang';
+function hub(){
+  TRK.year(S.y);
+  if(S.y>FREE_UNTIL&&S.s===0&&!S.owned){pay();return}
+  const nd=nextDuel(),last=S.log[S.log.length-1];
+  const nds=nd?(DUELS[nd]||[]).filter(d=>!d.need||d.need()):[];
+  const dd=nd?(nd===S.y?'이번 해':'D-'+((YRS.indexOf(nd)-YRS.indexOf(S.y))*3-S.s)):'';
+  $('sHub').innerHTML='<div class="hub2">'+
+  '<div class="hscene stage bg-'+hubBg()+'">'+bgl(hubBg())+
+    '<div class="hname"><b>'+ME+'</b><span>'+rankName()+' · '+(S.y-BORN)+'세</span></div>'+
+    '<div class="hchr">'+pic(ME,S.st.che<25?'shaken':S.life<=1?'down':'calm')+'</div>'+
+    '<div class="hdanger"><span class="lbl2">목숨</span><span class="lives">'+[0,1,2].map(i=>'<i class="'+(i<S.life?'on':'')+'">命</i>').join('')+'</span><span class="lbl2">음모</span><span class="g plot"><i style="width:'+Math.min(100,S.plot)+'%"></i></span><b>'+Math.min(100,S.plot)+'</b></div>'+
+    (last?'<div class="hlast">'+last+'</div>':'')+
+  '</div>'+
+  (nds.length?'<div class="hnext"><b>'+dd+'</b><span>'+esc(nds.map(d=>d.yr+' '+d.t).join(' · '))+'<small>결투 상대 · '+nds.map(d=>esc(d.foeName||nm(d.foe))).join(', ')+'</small></span></div>':'<div class="hnext"><b>'+yLabel(S.y)+'</b><span>'+(S.y>=665?'마지막 겨울':'칼 없는 해')+'<small>운명의 선택이 기다린다</small></span></div>')+
+  '<div class="hchips">'+STAT.map(s=>'<div class="chip"><span>'+s[1]+'</span><b>'+S.st[s[0]]+'</b><i style="--w:'+S.st[s[0]]+'%;--c:'+s[2]+'"></i></div>').join('')+'</div>'+
+  '<div class="ssn">'+['봄','여름','가을'].map((x,i)=>'<span class="'+(i<S.s?'done':i===S.s?'on':'')+'">'+x+'</span>').join('')+'<span>결전</span></div>'+
+  '<div class="hacts">'+PLACES.map(p=>{const tired=!p.rest&&S.st.che<12;return '<button class="pa2" style="--pc:'+PCOL[p.id]+'" data-p="'+p.id+'"'+(tired?' disabled':'')+'><b>'+pname(p)+'</b><i>'+(tired?'체력이 모자라다':gainTxt(p.g))+'</i></button>'}).join('')+'</div>'+
+  '</div>';
+  show('sHub');
+}
+const gainTxt=g=>Object.keys(g).filter(k=>g[k][1]!==0).map(k=>STAT.find(s=>s[0]===k)[1]+(g[k][1]>0?' +'+g[k][0]+'~'+g[k][1]:' '+g[k][1])).join(' · ');
+const inY=e=>!e.y||(e.y.length===2?S.y>=e.y[0]&&S.y<=e.y[1]:e.y.includes(S.y));
+function act(pid){
+  const p=PLACES.find(x=>x.id===pid);
+  const g={};Object.keys(p.g).forEach(k=>g[k]=p.g[k]);
+  if(S.y>=642&&pid==='envoy'){g.gyo=[2,4]}
+  if(S.st.che<30&&!p.rest){Object.keys(g).forEach(k=>{if(k!=='che')g[k]=[Math.floor(g[k][0]*.6),Math.floor(g[k][1]*.6)]})}
+  const txt=apply(g);
+  S.log.push(yLabel(S.y)+' '+['봄','여름','가을'][S.s]+' · '+pname(p)+' · <b>'+esc(txt)+'</b>');S.log=S.log.slice(-12);
+  S.plot+=Math.max(4,R(9,15)-Math.floor(S.st.mang/25));
+  const after=()=>{S.s++;save();S.s>=3?yearEnd():hub()};
+  if(S.plot>=100){save();crisis(after);return}
+  const pool=EV.filter(e=>(e.p===pid||e.p==='any')&&inY(e)&&!S.flags['ev_'+e.t]);
+  const anyEv=pool.find(e=>e.p==='any');
+  const own=pool.filter(e=>e.p===pid);
+  const ev=anyEv||(Math.random()<.45&&own.length?own[R(0,own.length-1)]:null);
+  if(ev){S.flags['ev_'+ev.t]=1;novel(ev.l,'<b>'+esc(ev.t)+'</b>'+yLabel(S.y)+' · '+pname(p),c=>{const t=apply(c.e);S.log.push('선택 · '+esc(c.t)+(t?' · <b>'+esc(t)+'</b>':''));after()},ev.c.map(c=>({t:c.t,d:Object.keys(c.e).filter(k=>STAT.some(s=>s[0]===k)).map(k=>STAT.find(s=>s[0]===k)[1]+(c.e[k]>0?' +':' ')+c.e[k]).join(', '),e:c.e})),hubBg())}
+  else if(Math.random()<.22&&oddEvent(after)){}
+  else after();
+}
+function yearEnd(){
+  S.s=3;save();
+  const q=[];
+  FATE.filter(f=>f.y===S.y&&f.pre&&(!f.need||f.need())&&S.flags['fate_'+f.id]===undefined).forEach(f=>q.push(next=>fate(f,next)));
+  q.push(next=>{const ds=(DUELS[S.y]||[]).filter(d=>!(S.duels[d.id]&&S.duels[d.id].done)&&(!d.need||d.need()));const r=i=>i>=ds.length?next():prep(ds[i],()=>r(i+1));r(0)});
+  if(NEWS[S.y])q.push(next=>novel([Array.isArray(NEWS[S.y])?NEWS[S.y]:['F',NEWS[S.y]]],'<b>'+yLabel(S.y)+'</b>그해의 소식',next));
+  FATE.filter(f=>f.y===S.y&&!f.pre&&(!f.need||f.need())&&S.flags['fate_'+f.id]===undefined).forEach(f=>q.push(next=>fate(f,next)));
+  const run=i=>{if(i>=q.length){if(S.y>=665){ending(judge());return}S.y=nextYear();S.s=0;S.st.che=Math.min(100,S.st.che+15);save();hub();return}q[i](()=>run(i+1))};
+  run(0);
+}
+
+/* ===== 칼 결투 =====
+   상대가 칼을 들면 상·중·하단 가운데 한 곳이 붉게 빛난다. 칼이 떨어지는 순간 같은 곳을 막고 있으면 튕겨 낸다.
+   막는 자세는 언제든 바꿀 수 있고, 칼이 떨어지기 직전에 막으면 「완벽한 막기」가 되어 반격 창이 크게 열린다.
+   반격 창에서 베기를 누르면 상대 기력이 깎인다. 완벽한 막기 다섯 번이면 오도(五刀)가 찬다. */
+let RUN=null,TM=null;
+function stopTimer(){if(TM){clearTimeout(TM);TM=null}if(RUN&&RUN.raf){cancelAnimationFrame(RUN.raf);RUN.raf=0}}
+const LANES=['상단','중단','하단'];
+/* 소리: 따로 파일 없이 WebAudio 로 만든다 */
+const SFX=(()=>{let ac=null;const ctx=()=>{if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}return ac};
+  const noise=(dur,f,q,g,type)=>{const a=ctx();if(!a)return;const n=a.createBufferSource(),b=a.createBuffer(1,Math.max(1,a.sampleRate*dur|0),a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);n.buffer=b;const fl=a.createBiquadFilter();fl.type=type||'bandpass';fl.frequency.value=f;fl.Q.value=q;const gg=a.createGain();gg.gain.value=g;n.connect(fl);fl.connect(gg);gg.connect(a.destination);n.start()};
+  const tone=(f,dur,g,type)=>{const a=ctx();if(!a)return;const o=a.createOscillator(),gg=a.createGain();o.type=type||'triangle';o.frequency.setValueAtTime(f,a.currentTime);o.frequency.exponentialRampToValueAtTime(f*.5,a.currentTime+dur);gg.gain.setValueAtTime(g,a.currentTime);gg.gain.exponentialRampToValueAtTime(.001,a.currentTime+dur);o.connect(gg);gg.connect(a.destination);o.start();o.stop(a.currentTime+dur)};
+  return {wake(){const a=ctx();if(a&&a.state==='suspended')a.resume()},
+    clash(p){noise(.12,3200,2,.5);tone(p?1900:1300,.35,.18,'square')},slash(){noise(.22,900,.7,.6,'highpass')},
+    hit(){noise(.18,180,1,.9,'lowpass');tone(90,.25,.4,'sine')},wind(){tone(420,.12,.05)},five(){[0,90,180,270,360].forEach((t,i)=>setTimeout(()=>{noise(.2,700+i*300,.8,.7,'highpass');tone(800+i*220,.25,.12,'square')},t))}};})();
+function prep(d,next){
+  const st=S.st;
+  const buf={hp:Math.round(60+st.che*.25+st.mang*.35)+(S.flags.nextHp||0),
+    read:Math.round(st.hak*4),           /* 병법: 상대 칼을 읽는 시간(ms) */
+    perf:Math.round(150+st.mu*1.6),      /* 무예: 완벽한 막기 판정 폭(ms) */
+    pow:1+st.gyo/140};                   /* 권세: 베기의 무게 */
+  S.flags.nextHp=0;
+  RUN={d,next,buf,hp:buf.hp,max:buf.hp,foe:100,lv:d.lv,feint:d.feint,phase:false,par:0,perf:0,miss:0,five:0,parried:0,state:'idle',lane:-1,guard:-1,open:0,busy:false};
+  novel(d.sc,'<b>'+d.t+'</b>'+d.yr,()=>{
+    const sn=STAT.find(s=>s[0]===d.stat)[1];
+    $('sBrf').innerHTML='<div class="brf-h"><div><div class="ep">'+d.yr+' · 결투</div><h2>'+d.t+'</h2></div><button class="btn red" id="bGo">칼을 뽑는다</button></div>'+
+    '<div class="brf"><div class="card"><h3>실제 기록</h3><ul>'+d.brief.map(b=>'<li>'+esc(b)+'</li>').join('')+'</ul></div>'+
+    '<div style="display:grid;gap:12px;align-content:start"><div class="card foecard">'+pic(d.foe,'angry','f')+'<div><span class="note">상대</span><b>'+esc(d.foeName||nm(d.foe))+'</b><span class="note">'+esc(CH[d.foe].r)+'</span></div></div>'+
+    '<div class="card"><h3>그동안 키운 힘</h3><div class="buff">'+
+    '<span>버티는 힘 · 체력·인망</span><b>'+buf.hp+'</b><span>칼 읽기 · 병법 '+st.hak+'</span><b>+'+(buf.read/1000).toFixed(2)+'초</b><span>막기 판정 · 무예 '+st.mu+'</span><b>'+buf.perf+'ms</b><span>베기 무게 · 권세 '+st.gyo+'</span><b>×'+buf.pow.toFixed(2)+'</b></div>'+
+    '<p class="note" style="margin:8px 0 0"><span class="k">刀</span>'+(d.noCut?'이번 결투는 <b>베면 진다</b>. 칼집으로 '+d.hits+'번을 막아 내라.':'붉게 빛나는 곳을 막고, 튕겨 낸 틈에 베어라. 열쇠는 '+sn+'.')+'</p></div></div></div>';
+    show('sBrf');
+  },null,d.bg);
+}
+function duel(){
+  const d=RUN.d;SFX.wake();
+  $('sDuel').innerHTML='<div class="sw" id="sw"><div class="stage bg-'+d.bg+'" id="foeBox">'+bgl(d.bg)+
+  '<div class="swtop"><div class="swn"><b>'+esc(d.foeName||nm(d.foe))+'</b><div class="bar"><i id="fb"></i></div></div><div class="swn mine"><b>'+ME+'</b><div class="bar"><i id="hb"></i></div></div></div>'+
+  '<div class="swfoe" id="ff">'+pic(d.foe,'calm')+'</div>'+
+  '<div class="lanes" id="lanes">'+LANES.map((l,i)=>'<div class="ln" data-l="'+i+'"><span>'+l+'</span><i class="ring"></i></div>').join('')+'</div>'+
+  '<div class="say" id="fs"></div><div class="fx" id="fx"></div></div>'+
+  '<div class="swpad"><div class="blk">'+LANES.map((l,i)=>'<button class="bk" data-g="'+i+'">'+l+'<small>막기</small></button>').join('')+'</div>'+
+  '<div class="cutw"><div class="five'+(d.noCut?' off':'')+'" id="five">'+[0,1,2,3,4].map(()=>'<i></i>').join('')+'</div><button class="cut" id="bCut">'+(d.noCut?'참는다':'베기')+'</button><div class="swinfo" id="swi"></div></div></div></div>';
+  show('sDuel');say('start');bars();
+  TM=setTimeout(nextAttack,900);
+}
+function say(k,hot){const el=$('fs');if(!el)return;el.textContent='"'+RUN.d.say[k]+'"';el.className='say'+(hot?' hot':'')}
+function bars(){
+  if(!$('fb'))return;
+  $('fb').style.width=Math.max(0,RUN.foe)+'%';$('hb').style.width=Math.max(0,RUN.hp/RUN.max*100)+'%';
+  const fp=$('ff').firstElementChild;if(fp)fp.className='pic m-'+(RUN.foe<=0?'down':RUN.foe<35?'shaken':RUN.foe<70?'angry':'calm');
+  $('sw').classList.toggle('brink',RUN.hp<=RUN.max*.3);
+  document.querySelectorAll('#five i').forEach((x,i)=>x.classList.toggle('on',i<RUN.five));
+  const c=$('bCut');if(c){const full=RUN.five>=5&&!RUN.d.noCut;c.classList.toggle('full',full);c.textContent=RUN.d.noCut?'참는다':full?'오도(五刀)':'베기';c.disabled=!!RUN.d.noCut;c.classList.toggle('open',RUN.open>performance.now())}
+  document.querySelectorAll('.bk').forEach(b=>b.classList.toggle('on',+b.dataset.g===RUN.guard));
+  $('swi').textContent=RUN.d.noCut?'막아 낸 칼 '+RUN.parried+' / '+RUN.d.hits:'완벽한 막기 '+RUN.perf;
+}
+/* 다음 공격: 칼을 드는 시간(T) 동안 한 곳이 빛나고, 속임수면 중간에 다른 곳으로 바뀐다 */
+function nextAttack(){
+  if(!RUN||RUN.done)return;
+  const lv=RUN.lv+(RUN.phase?1:0),T=Math.max(560,1500-lv*85+RUN.buf.read);
+  RUN.lane=R(0,2);RUN.state='wind';RUN.t0=performance.now();RUN.T=T;RUN.feinted=false;
+  const fk=Math.random()<RUN.feint+(RUN.phase?.1:0);
+  RUN.fakeAt=fk?T*(.45+Math.random()*.15):0;
+  litLane();SFX.wind();
+  const tick=()=>{
+    if(!RUN||RUN.state!=='wind')return;
+    const el=performance.now()-RUN.t0;
+    if(RUN.fakeAt&&!RUN.feinted&&el>=RUN.fakeAt){RUN.feinted=true;let n=R(0,1);RUN.lane=[0,1,2].filter(x=>x!==RUN.lane)[n];litLane(true)}
+    const ring=document.querySelector('.ln.lit .ring');if(ring)ring.style.transform='scale('+(1.9-1.1*Math.min(1,el/T)).toFixed(3)+')';
+    if(el>=T){strike();return}
+    RUN.raf=requestAnimationFrame(tick);
+  };
+  RUN.raf=requestAnimationFrame(tick);
+}
+function litLane(fake){document.querySelectorAll('.ln').forEach(x=>{const on=+x.dataset.l===RUN.lane;x.classList.toggle('lit',on);x.classList.toggle('fake',on&&!!fake)})}
+function guard(g){
+  if(!RUN||RUN.done)return;SFX.wake();
+  RUN.guard=g;RUN.gAt=performance.now();bars();
+}
+function strike(){
+  RUN.state='strike';document.querySelectorAll('.ln').forEach(x=>x.classList.remove('lit','fake'));
+  const ok=RUN.guard===RUN.lane,late=performance.now()-(RUN.gAt||0);
+  const perfect=ok&&late<=RUN.buf.perf;
+  if(ok){
+    RUN.par++;RUN.parried++;if(perfect){RUN.perf++;RUN.five=Math.min(5,RUN.five+1)}
+    SFX.clash(perfect);fx('spark',RUN.lane);if(perfect)flash('perf');
+    pop(perfect?'완벽한 막기':'막았다',perfect?'gold':'');
+    RUN.open=performance.now()+(perfect?1100:650)+RUN.buf.perf;
+    if(RUN.d.noCut){if(RUN.parried>=RUN.d.hits){RUN.foe=0;end(true);return}RUN.foe=100-RUN.parried/RUN.d.hits*100;say(RUN.parried>=RUN.d.hits-2?'low':'mid')}
+  }else{
+    const dmg=Math.round((9+RUN.lv*2.2)*(RUN.phase?1.15:1));RUN.hp-=dmg;RUN.miss++;RUN.five=Math.max(0,RUN.five-1);
+    SFX.hit();fx('cutme',RUN.lane);shake();pop('-'+dmg,'red');say(RUN.hp<=0?'lose':'start',true);
+    try{navigator.vibrate&&navigator.vibrate([50,30,70])}catch(e){}
+    if(RUN.hp<=0){end(false);return}
+  }
+  RUN.guard=-1;bars();
+  if(!RUN.phase&&RUN.foe<50){RUN.phase=true;say('phase',true);flash('phase')}
+  TM=setTimeout(()=>{RUN.state='idle';bars();TM=setTimeout(nextAttack,R(450,900))},ok?Math.max(700,RUN.open-performance.now()):600);
+}
+function cut(){
+  if(!RUN||RUN.done||RUN.d.noCut)return;SFX.wake();
+  const now=performance.now();
+  if(RUN.five>=5&&RUN.state!=='wind'){fiveSwords();return}
+  if(RUN.open>now){
+    const crit=RUN.open-now>500;let dmg=Math.round(13*RUN.buf.pow*(crit?1.5:1));
+    RUN.open=0;RUN.foe-=dmg;SFX.slash();fx('slash');hitFoe();pop('-'+dmg,crit?'gold':'white');
+    say(RUN.foe<=0?'win':RUN.foe<35?'low':'mid');bars();
+    if(RUN.foe<=0){end(true);return}
+    if(!RUN.phase&&RUN.foe<50){RUN.phase=true;say('phase',true);flash('phase')}
+  }else if(RUN.state==='wind'){
+    /* 칼을 드는 상대에게 먼저 베어 들면: 막히고 그 칼이 빨라진다 */
+    SFX.clash(false);fx('spark',1);pop('막혔다','');RUN.T=Math.max(380,RUN.T*.7);
+  }else{pop('틈이 없다','')}
+}
+function fiveSwords(){
+  RUN.five=0;RUN.busy=true;stopTimer();RUN.state='five';bars();
+  const sw=$('sw');sw.classList.add('slowmo');
+  const ci=document.createElement('div');ci.className='cutin';ci.innerHTML=pic(ME,'angry')+'<b>다섯 자루</b>';sw.appendChild(ci);
+  SFX.five();
+  let k=0;const dmg=Math.round(9*RUN.buf.pow);
+  const one=()=>{if(k>=5){setTimeout(()=>{ci.remove();sw.classList.remove('slowmo');RUN.busy=false;bars();if(RUN.foe<=0){end(true);return}RUN.state='idle';TM=setTimeout(nextAttack,800)},450);return}
+    fx('slash',k);hitFoe();RUN.foe-=dmg;pop('-'+dmg,'gold');bars();k++;
+    if(RUN.foe<=0){k=5}
+    setTimeout(one,140)};
+  setTimeout(one,520);
+  say(RUN.foe<40?'low':'mid');
+}
+function fx(kind,lane){
+  const box=$('fx');if(!box)return;const e=document.createElement('div');
+  if(kind==='slash'){e.className='slashl';e.style.setProperty('--r',(R(-35,35)+(lane%2?180:0))+'deg');e.style.top=R(25,65)+'%'}
+  else if(kind==='spark'){e.className='spark';e.style.top=(18+lane*28)+'%';for(let i=0;i<10;i++){const p=document.createElement('i');p.style.setProperty('--a',R(0,359)+'deg');p.style.setProperty('--d',R(30,90)+'px');e.appendChild(p)}}
+  else {e.className='cutme';e.style.top=(18+lane*28)+'%'}
+  box.appendChild(e);setTimeout(()=>e.remove(),700);
+}
+function hitFoe(){const f=$('ff');if(!f)return;f.classList.remove('hurt');void f.offsetWidth;f.classList.add('hurt');const b=$('foeBox');b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit')}
+function shake(){const s=$('sw');if(!s)return;s.classList.remove('shake');void s.offsetWidth;s.classList.add('shake')}
+function flash(k){const s=$('sw');if(!s)return;const e=document.createElement('div');e.className='flash '+k;s.appendChild(e);setTimeout(()=>e.remove(),500)}
+function pop(t,c){const box=$('fx');if(!box)return;const n=document.createElement('div');n.className='pop2 '+(c||'');n.textContent=t;box.appendChild(n);setTimeout(()=>n.remove(),900)}
+function end(win){
+  RUN.done=true;stopTimer();bars();
+  document.querySelectorAll('.ln').forEach(x=>x.classList.remove('lit','fake'));
+  say(win?'win':'lose',!win);
+  if(win){flash('perf');fx('slash',2)}else shake();
+  TM=setTimeout(finish,1300);
+}
+function finish(){
+  const d=RUN.d,win=RUN.foe<=0,tot=RUN.par+RUN.miss,acc=Math.round(RUN.par/Math.max(1,tot)*100);
+  S.duels[d.id]={done:1,win,acc};
+  const eff=win?{mang:4,[d.stat]:4}:{mang:-6};
+  let lifeMsg='';
+  if(!win){S.life--;S.plot=Math.min(99,S.plot+20);lifeMsg=S.life>0?'목숨 하나를 잃었습니다. 남은 목숨 '+S.life+'.':'마지막 목숨을 잃었습니다.'}
+  else if(RUN.hp<=RUN.max*.3){lifeMsg='기력 '+Math.max(0,Math.round(RUN.hp))+'. 벼랑 끝에서 겨우 이겼습니다.'}
+  if(win&&RUN.miss===0&&S.life<3){S.life++;lifeMsg+=(lifeMsg?' ':'')+'한 번도 베이지 않아 목숨 하나를 되찾았습니다.'}
+  const t=apply(eff);save();
+  novel(win?d.win:d.lose,'<b>'+d.t+'</b>'+(win?'승리':'패배'),()=>{
+    if(S.life<=0){ending('dead');return}
+    $('sRes').innerHTML='<div class="res"><div class="gr">'+(win?(RUN.miss===0?'S':acc>=80?'A':acc>=60?'B':'C'):'敗')+'</div><h2>「'+d.t+'」 '+(win?'승리':'패배')+'</h2>'+
+    '<div class="st"><div><b>'+RUN.par+' / '+tot+'</b><span class="note">막아 낸 칼</span></div><div><b>'+RUN.perf+'</b><span class="note">완벽한 막기</span></div><div><b>'+rankName()+'</b><span class="note">지금 관등</span></div></div>'+
+    '<p class="note">'+esc(t)+'</p>'+(lifeMsg?'<p class="lifemsg">'+esc(lifeMsg)+'</p>':'')+
+    '<div class="row" style="justify-content:center"><button class="btn" id="bCon">계속</button></div></div>';
+    show('sRes');
+  },null,d.bg);
+}
+
+/* ===== 결제 벽 · 엔딩 ===== */
+function pay(again){
+  if(!again)TRK.ev('pay_view');
+  const ok=window.SRB_IAP&&window.SRB_IAP.ok;
+  $('sPay').innerHTML='<div class="pay"><div class="ep">642년 10월</div><h2>평양 남쪽 성 밖, 열병식의 북이 울린다.</h2>'+
+  '<p>대신 100여 명의 잔이 채워지고, 다섯 자루의 칼이 뽑힌다. 영류왕의 궁문, 김춘추의 감옥, 황제의 칙서, 주필산과 안시성, 사수의 눈보라, 그리고 665년의 마지막 겨울까지. 결투 7개, 운명의 선택 5개, 엔딩 10종이 남았습니다.</p>'+
+  '<div class="sc main" style="cursor:default">'+pic(ME,'angry','f')+'<span><b>대막리지 · 다섯 자루의 칼</b><span class="note">642~665년 · 한 번 결제로 끝까지</span></span><span class="p">2,200원</span></div>'+
+  '<div class="row" style="margin-top:14px"><button class="btn red" id="bBuy"'+(ok?'':' disabled')+'>2,200원으로 이어 보기</button><button class="btn ghost" id="bHome2">처음 화면</button></div>'+
+  (ok?'<div class="row" style="margin-top:8px"><button class="btn ghost" id="bRestore">구매 복원</button></div>':'')+
+  '<p class="note" id="buyNote">'+(ok?'이미 구매하셨다면 같은 버튼을 누르면 다시 열립니다.':'결제는 원스토어 앱에서만 할 수 있습니다.')+'</p></div>';
+  show('sPay');
+}
+function unlock(){S.owned=true;OWNED=true;try{localStorage.setItem(OWN_KEY,'1')}catch(e){}save()}
+function judge(){
+  const st=S.st,F=S.flags,w=Object.values(S.duels).filter(d=>d.win).length;
+  if((F.willWater||F.willSword)&&F.share&&(F.sons||0)>=2&&!(F.split>=2)&&st.mang>=60)return 'water';
+  if(F.legend&&F.front&&S.duels.d9&&S.duels.d9.win&&S.duels.d13&&S.duels.d13.win&&st.mu>=70)return 'legend';
+  if(st.mang<25)return 'tyrant';
+  if(st.gyo>=60&&st.mang<45)return 'blade';
+  return 'history';
+}
+function ending(id){
+  const E=ENDS.find(e=>e.id===id);
+  if(!S.ends.includes(id))S.ends.push(id);save();TRK.ev('ending',{id});
+  const w=Object.values(S.duels).filter(d=>d.win).length;
+  const msg='대막리지 · 다섯 자루의 칼\n엔딩 「'+E.t+'」\n'+rankName()+' · 결투 '+w+'승 · '+(S.loop+1)+'회차\n병법 '+S.st.hak+' 무예 '+S.st.mu+' 권세 '+S.st.gyo+' 인망 '+S.st.mang;
+  $('sRes').innerHTML='<div class="res"><div class="gr">'+E.g+'</div><h2>엔딩 · '+E.t+'</h2><p>'+E.d+'</p>'+
+  '<p class="note" style="margin:8px 0 0">엔딩 '+S.ends.length+' / '+ENDS.length+'</p><div class="ends">'+ENDS.map(e=>'<span class="'+(S.ends.includes(e.id)?'got':'')+'">'+(S.ends.includes(e.id)?e.t:'???')+'</span>').join('')+'</div>'+
+  '<div class="share" id="shareTx">'+esc(msg)+'</div>'+
+  '<div class="row" style="justify-content:center"><button class="btn ghost" id="bCopy">결과 복사</button><button class="btn red" id="bLoop">물에서 다시 · '+(S.loop+2)+'회차</button></div>'+
+  '<p class="note" id="cpN">다시 시작하면 지금 능력치의 20%를 가지고 612년부터 다시 삽니다.</p>'+
+  '<div class="sc dlc promo" style="margin-top:12px;cursor:default">'+pic('김춘추','calm','f')+'<span><b>같은 시대 · 「서라벌 막내아들」</b><span class="note">642~661년 · 평양 감옥에 갇혔던 그 김춘추의 집안 이야기</span></span><span class="p">원스토어</span></div></div>';
+  show('sRes');
+}
+
+/* ===== 인명록 ===== */
+let back='sTitle';
+function rosDetail(k){const c=CH[k];return '<div class="rc">'+pic(k,'calm','f frame')+'<div><b>'+esc(c.h)+'</b>'+(c.fic?'<span class="tag">가상 인물</span>':'<span class="tag">실존 인물</span>')+'<div class="r">'+esc(c.r)+'</div><p>'+esc(c.n)+'</p></div></div>'}
+function roster(){
+  const ks=Object.keys(CH);
+  $('sRos').innerHTML='<div class="rosw"><div class="ros-h"><h2 style="margin:0;font-size:26px">인명록</h2><button class="btn ghost" id="bBack">돌아가기</button></div><div id="rosD">'+rosDetail(ks[0])+'</div>'+
+  '<div class="ros">'+ks.map((k,i)=>'<button class="rt'+(i===0?' on':'')+'" data-k="'+esc(k)+'">'+pic(k,'calm','f')+'<span>'+esc(CH[k].h.replace('당 태종 이세민','당 태종'))+'</span></button>').join('')+'</div></div>';
+  show('sRos');
+}
+
+/* ===== 이벤트 ===== */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button,#nb');if(!t)return;
+  const id=t.id;
+  if(id==='nb'){step();return}
+  if(id==='bNew'){const o=S&&S.owned,en=S&&S.ends;S=fresh(0,o,en);save();TRK.ev('start');novel(PRO,'<b>프롤로그</b>665년 겨울, 평양',hub,null,'court');return}
+  if(id==='bCont'){hub();return}
+  if(t.matches('.sc[data-ser]')){return}
+  if(id==='tHome'||id==='bHome2'){title();return}
+  if(id==='bDlc'){dlc();return}
+  if(t.matches('.rt')){document.querySelectorAll('.rt').forEach(x=>x.classList.toggle('on',x===t));$('rosD').innerHTML=rosDetail(t.dataset.k);return}
+  if(id==='tRos'){back=document.querySelector('.scr.on').id;roster();return}
+  if(id==='bBack'){({sHub:hub,sTitle:title})[back]?({sHub:hub,sTitle:title})[back]():show(back);return}
+  if(t.matches('.pa,.pa2')&&!t.disabled){act(t.dataset.p);return}
+  if(id==='bGo'){duel();return}
+  if(id==='bCon'){const n=RUN.next;RUN=null;n&&n();return}
+  if(id==='bBuy'){const iap=window.SRB_IAP;if(!iap||!iap.ok){$('buyNote').textContent='결제는 원스토어 앱에서만 할 수 있습니다.';return}
+    t.disabled=true;$('buyNote').textContent='결제 창을 여는 중입니다.';TRK.ev('buy_click');
+    iap.buy().then(done=>{TRK.ev(done?'buy_ok':'buy_cancel');if(done){unlock();$('buyNote').textContent='열렸습니다. 642년 10월로 갑니다.';setTimeout(hub,600)}else{t.disabled=false;$('buyNote').textContent=''}})
+      .catch(r=>{TRK.ev('buy_fail',{r:String(r).slice(0,40)});t.disabled=false;$('buyNote').textContent='결제를 마치지 못했습니다. 잠시 뒤 다시 눌러 주십시오. ('+r+')'});return}
+  if(id==='bRestore'){const iap=window.SRB_IAP;if(!iap||!iap.restore)return;t.disabled=true;$('buyNote').textContent='구매 기록을 확인하는 중입니다.';TRK.ev('restore_click');
+    iap.restore().then(owned=>{TRK.ev(owned?'restore_ok':'restore_none');if(owned){unlock();$('buyNote').textContent='구매를 되찾았습니다. 642년 10월로 갑니다.';setTimeout(hub,600)}else{t.disabled=false;$('buyNote').textContent='이 원스토어 계정으로 결제한 기록을 찾지 못했습니다.'}})
+      .catch(()=>{t.disabled=false;$('buyNote').textContent='확인하지 못했습니다. 잠시 뒤 다시 눌러 주십시오.'});return}
+  if(id==='bLoop'){const old=S;S=fresh(old.loop+1,old.owned,old.ends);['hak','mu','gyo','mang'].forEach(k=>S.st[k]=Math.min(40,S.st[k]+Math.round(old.st[k]*.2)));save();novel([['','강물 소리.'],['','사람들은 그가 물속에서 태어났다고 했다. 이번에도.'],['*','612년이다. 이번에는, 지난번에 놓친 것을 붙잡는다.']],'<b>물에서 다시</b>'+(S.loop+1)+'회차',hub,null,'battlefield');return}
+  if(id==='bCopy'){const m=$('shareTx').textContent;Promise.resolve().then(()=>navigator.clipboard.writeText(m)).then(()=>{$('cpN').textContent='복사했습니다.'}).catch(()=>{$('cpN').textContent='복사가 막혀 있습니다. 위 글을 길게 눌러 복사해 주세요.'});return}
+});
+/* 결제 시험용: 첫 화면의 버전 글자를 5번 연달아 누르면 이 기기의 구매 기록만 지운다(다시 사면 원스토어가 '이미 보유'로 바로 열어 줌) */
+let verTaps=0,verT=0;document.addEventListener('click',e=>{if(!e.target.closest('#verTap'))return;const now=Date.now();verTaps=now-verT<800?verTaps+1:1;verT=now;
+  if(verTaps>=5){verTaps=0;OWNED=false;try{localStorage.removeItem(OWN_KEY)}catch(x){}if(S){S.owned=false;save()}const el=$('verTap');if(el)el.textContent='v1.0.0 · 구매 기록 지움'}});
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('.bk,#bCut');if(!b||!RUN)return;e.preventDefault();if(b.id==='bCut')cut();else guard(+b.dataset.g)});
+document.addEventListener('keydown',e=>{
+  if($('sNov').classList.contains('on')&&(e.key==='Enter'||e.key===' ')&&NV&&$('nb').style.display!=='none'){e.preventDefault();step();return}
+  if($('sDuel').classList.contains('on')&&RUN&&!RUN.done){const m={'1':0,'2':1,'3':2,'q':0,'a':1,'z':2,'ArrowUp':0,'ArrowRight':1,'ArrowDown':2};if(e.key in m){guard(m[e.key]);e.preventDefault()}else if(e.key===' '||e.key==='4'||e.key==='Enter'){cut();e.preventDefault()}}
+});
+window.__G={ending,fate,FATE,pay,get S(){return S},set S(v){S=v},DUELS,EV,NEWS,ENDS,judge,hub,prep,yearEnd,get RUN(){return RUN},guard,cut,save};
+window.SRB={save:()=>save(),
+  /* 켤 때 서버가 찾아 준 미지급 구매를 연다 (결제 완료 화면에서 앱이 꺼진 경우) */
+  grant:()=>{if(OWNED&&(!S||S.owned))return;OWNED=true;try{localStorage.setItem(OWN_KEY,'1')}catch(e){}if(S){S.owned=true;save()}TRK.ev('restore_auto');if($('sPay').classList.contains('on'))hub()},get loaded(){return preN},total:HAVE.size,get onPay(){return $('sPay').classList.contains('on')&&!!$('bBuy')},refreshPay:()=>{if($('sPay').classList.contains('on')&&$('bBuy'))pay(1)}};
+title();
+}
+</script>
+<script type="module">
+/* 원스토어 H5 Game SDK: 초기화 → 로딩 진행 → 시작, 생명주기, 2,200원 인앱결제(관리형 상품, 소비하지 않음) */
+import { createSDK } from "https://h5sdk.onestore.net/lib/v1.2.0/onestore-h5-sdk.min.js";
+const PRODUCT_ID="yeon_full";
+const ACK_URL="https://hulzkkirabsifarlxztl.supabase.co/functions/v1/yeon-ack";
+const ACK_KEY="yeon-ack-pending";
+/* 구매확인: 원스토어는 3일 안에 확인하지 않은 구매를 자동 취소한다. 서버 함수가 구매를 조회하고 확인 처리한다.
+   실패하면 기기에 남겨 두었다가 다음 실행 때 다시 보낸다. */
+function ackLoad(){try{return JSON.parse(localStorage.getItem(ACK_KEY))||[]}catch(e){return []}}
+function ackSave(l){try{l.length?localStorage.setItem(ACK_KEY,JSON.stringify(l)):localStorage.removeItem(ACK_KEY)}catch(e){}}
+async function ackOne(p){
+  try{const r=await fetch(ACK_URL,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({productId:PRODUCT_ID,purchaseToken:p.t,purchaseId:p.i})});
+    const j=await r.json().catch(()=>({}));return !!j.ok||j.valid===false;   /* 확인 완료, 또는 취소된 구매라 더 보낼 필요 없음 */
+  }catch(e){return false}
+}
+async function ackFlush(){const l=ackLoad();if(!l.length)return;const rest=[];for(const p of l){if(!(await ackOne(p)))rest.push(p)}ackSave(rest)}
+function ackAdd(r){if(!r||!r.purchaseToken)return;const l=ackLoad().filter(p=>p.t!==r.purchaseToken);l.push({t:r.purchaseToken,i:r.purchaseId||""});ackSave(l);ackFlush()}
+const sdk=createSDK();let ctx={};
+window.SRB_IAP={ok:false,buy:()=>Promise.reject("platform_not_supported")};
+/* 구매 복원: 서버 장부(원스토어 결제 알림 · 결제 직후 확인)에서 이 원스토어 사용자의 구매를 찾아 원스토어에 다시 확인한다 */
+async function restoreOwned(){
+  const player=(ctx.playerId||"").slice(0,128);if(!player)return false;
+  const r=await fetch(ACK_URL,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({op:"restore",player})});
+  const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error(j.error||("http "+r.status));
+  return !!j.owned;
+}
+sdk.on("pause",()=>{window.SRB&&window.SRB.save()});
+sdk.on("resume",()=>{});
+sdk.on("exit",()=>{window.SRB&&window.SRB.save()});
+sdk.onBackPressed(()=>false);
+function enableIap(){
+  if(!sdk.iap.isSupported())return;
+  window.SRB_IAP={ok:true,restore:restoreOwned,buy(){
+    return sdk.iap.purchase({productId:PRODUCT_ID,developerPayload:(ctx.playerId||"").slice(0,180)})
+      .then(r=>{ackAdd(r);return true})
+      .catch(e=>{const r=e&&e.reason;
+        if(r==="already_owned")return true;      /* 이미 산 사람: 다시 열어 준다 */
+        if(r==="user_cancelled")return false;
+        throw r||"failed";});
+  }};
+  window.SRB&&window.SRB.refreshPay();
+  ackFlush();
+  restoreOwned().then(owned=>{if(owned&&window.SRB)window.SRB.grant()}).catch(()=>{});   /* 켤 때마다: 결제했는데 못 받은 구매가 있으면 연다 */
+}
+function startLoading(){
+  const tick=()=>{const g=window.SRB;const pct=g&&g.total?Math.min(100,Math.round(g.loaded/g.total*100)):100;
+    sdk.setLoadingProgress(pct);
+    if(pct<100){setTimeout(tick,150);return}
+    sdk.startGameAsync().then(enableIap).catch(e=>console.warn("startGameAsync",e&&e.reason));};
+  tick();
+}
+const trkOpen=os=>{const t=window.SRB_TRK;if(t){t.os=os;t.ev('open')}};
+sdk.initializeAsync().then(info=>{
+  trkOpen(!info.err);
+  if(info.err)return;            /* 일반 브라우저: 결제만 끄고 게임은 그대로 */
+  ctx=info;startLoading();
+}).catch(e=>{trkOpen(false);console.warn("initializeAsync",e&&e.reason)});
+</script>
+</body>
+</html>
