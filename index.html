@@ -1169,7 +1169,7 @@ function pay(again){
   if(!again)TRK.ev('pay_view');
   const ok=window.SRB_IAP&&window.SRB_IAP.ok;
   $('sPay').innerHTML='<div class="pay"><div class="ep">642년 10월</div><h2>평양 남쪽 성 밖, 열병식의 북이 울린다.</h2>'+
-  '<p>대신 100여 명이 잔치에 모이고, 다섯 자루의 칼이 뽑힌다. 영류왕의 궁문, 김춘추의 감옥, 황제의 칙서, 주필산과 안시성, 사수의 눈보라, 그리고 665년의 마지막 겨울까지. 결투 7개, 운명의 선택 5개, 엔딩 10종이 남았습니다.</p>'+
+  '<p>대신 100여 명이 잔치에 모이고, 다섯 자루의 칼이 뽑힌다. 영류왕의 궁문, 김춘추의 감옥, 황제의 칙서, 주필산과 안시성, 사수의 눈보라, 그리고 665년의 마지막 겨울까지. 결투 7개, 운명의 선택 5개, 엔딩 10종이 남았습니다.</p>'+'<div style="display:flex;gap:8px;margin:12px 0 4px">'+'<div style="flex:1;border:1px solid rgba(127,127,127,.35);border-radius:10px;padding:8px 4px;text-align:center"><b style="display:block;font-size:22px">23년</b><span class="note" style="margin:0">남은 일생</span></div>'+'<div style="flex:1;border:1px solid rgba(127,127,127,.35);border-radius:10px;padding:8px 4px;text-align:center"><b style="display:block;font-size:22px">7개</b><span class="note" style="margin:0">결투</span></div>'+'<div style="flex:1;border:1px solid rgba(127,127,127,.35);border-radius:10px;padding:8px 4px;text-align:center"><b style="display:block;font-size:22px">10종</b><span class="note" style="margin:0">엔딩</span></div>'+'</div>'+
   '<div class="sc main" style="cursor:default">'+pic(ME,'angry','f')+'<span><b>대막리지 · 다섯 자루의 칼</b><span class="note">642~665년 · 한 번 결제로 끝까지</span></span><span class="p">2,200원</span></div>'+
   '<div class="row" style="margin-top:14px"><button class="btn red" id="bBuy"'+(ok?'':' disabled')+'>2,200원으로 이어 보기</button><button class="btn ghost" id="bHome2">처음 화면</button></div>'+
   (ok?'<div class="row" style="margin-top:8px"><button class="btn ghost" id="bRestore">구매 복원</button></div>':'')+
